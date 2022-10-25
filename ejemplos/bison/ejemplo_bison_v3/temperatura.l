@@ -7,7 +7,8 @@ real "-"?[0-9]+"."[0-9]+
 %%
 C {return CENTIGRADOS;}
 F {return FARENHEIT;}
-{entero} {yylval.valInt = atoi(yytext); return HORA;}
+"/" {yylval.valChar = '/'; return BARRA;}
+{entero} {yylval.valInt = atoi(yytext); return ENTERO;}
 {real} {yylval.valFloat = atof(yytext); return VALOR_TEMPERATURA;}
 . ;
 \n ;
