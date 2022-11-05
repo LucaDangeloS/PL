@@ -1,3 +1,0 @@
-This regex should101 ONLy99 get98 982937 wordS that   are FULL2 CAPS. Also it should detect sentences, with commas included. 
-There's another that should detect dates (1924) and numbers only 291. .    . {} []
-Ah? Oh, maybe it a2ki?-)7 only read to the inteerrogation? I DON'T know. donn?.
