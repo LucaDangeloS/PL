@@ -11,7 +11,7 @@ void yyerror (char const *);
 
 %define parse.error verbose
 %token <valStr> TAG_BEGIN TAG_END TAG_CONTENT
-%type <valStr> tag content
+%type <valStr> content
 %start S
 
 %%
