@@ -1,28 +1,21 @@
 %{
 #include <stdio.h>
-int numMedidas = 0;
-typedef struct {
-	int dia;
-	int mes;
-	int ano;
-} fecha_t;
+
 extern int yylex();
 void yyerror (char const *);
 %}
+
 %union {
-	int valInt;
-	float valFloat;
-	char valChar;
+	char* valStr;
 }
+
 %define parse.error verbose
-%token CENTIGRADOS FARENHEIT
-%token <valInt> ENTERO
-%token <valFloat> VALOR_TEMPERATURA
-%token <valChar> BARRA
-%type <valChar> fecha
-%type <valFloat> temperatura medicion lista_temperaturas
+%token <valStr> TAG_BEGIN TAG_END TAG_CONTENT
+%type <valStr> tag content
 %start S
+
 %%
+
 S : lista_temperaturas {printf("Temperatura Media en Total: %f C\n",$1/(float)numMedidas);} 
 	;
 lista_temperaturas : lista_temperaturas medicion {$$ = $1 + $2; numMedidas++;}

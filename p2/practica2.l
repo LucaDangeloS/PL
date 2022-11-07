@@ -2,14 +2,16 @@
 #include <stdlib.h>
 #include "practica2.tab.h"
 %}
-entero "-"?[0-9]+
-real "-"?[0-9]+"."[0-9]+
+word [a-zA-Z0-9\-_'" ]+
+tag_begin_opening "<"
+content ({word}|{tag_begin_opening}|{tag_end_opening}|{tag_end_opening})*
+tag_content {word}
+tag_end_opening "</"
+tag_closing ">"
 %%
-C {return CENTIGRADOS;}
-F {return FARENHEIT;}
-"/" {yylval.valChar = '/'; return BARRA;}
-{entero} {yylval.valInt = atoi(yytext); return ENTERO;}
-{real} {yylval.valFloat = atof(yytext); return VALOR_TEMPERATURA;}
+{tag_begin_opening}{tag_content}{tag_closing}   {strcpy(yylval.valStr, yytext); return TAG_BEGIN;}
+{tag_end_opening}{tag_content}{tag_closing}     {strcpy(yylval.valStr, yytext); return TAG_END;}
+{content}                                       {strcpy(yylval.valStr, yytext); return TAG_CONTENT;}
 . ;
 \n ;
 %%

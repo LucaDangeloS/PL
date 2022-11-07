@@ -1,5 +1,5 @@
 FUENTE = practica2
-PRUEBA = ejemplo1.txt
+PRUEBA = practica2_ejemplo1.xml
 LIB = lfl
 
 all: compile clean run
