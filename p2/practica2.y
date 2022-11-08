@@ -46,7 +46,7 @@ content : TAG_BEGIN content TAG_END
 			$$ = $2;
 		}
 		| content content {}
-		| TAG_CONTENT {}
+		| TAG_BEGIN TAG_CONTENT TAG_END {}
 		| HEADER
 		{
 			printf("%s The header can only be at the beginning of the document. It was found at line %d.\n", ERROR_HEADER, yylineno); 
