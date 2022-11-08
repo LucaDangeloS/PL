@@ -1,0 +1,46 @@
+Iago Fernández Garrido iago.fgarrido
+Antón Concheiro Fernández anton.concheiro
+
+El objetivo de la practica era la realizacion de un programa al que el usuario le pasara mediante un lenguaje pseudo-natural una serie de condiciones y este le devolviera recetas de cocina que se ajustaran a dichas caracteristicas. En nuestra implementacion lo que haremos será pasarle un .txt con los comandos escritos y este devolverá por pantalla una consulta sql que seria la que habria que hacer en la hipotética base de datos.
+De este modo las posibles caracteristicas que se pueden especificar son:
+ -Los ingredientes, precedidos por la palabra "ingredientes" o "tengo/dispongo/dispongo de", puede haber un número ilimitado de ellos, por ejemplo:
+	"Mis ingredientes son manzana ,  acelgas de campo,  pepinillos y repollo"
+	"Tengo patatas y peras"
+	Adicionalmente puede especificarse el número de estos:
+	"Mis ingredientes son 2 manzanas ,   5 pepinillos y 1 repollo"
+ -Los utensilios, precedidos por la palabra "utensilios" o "tengo/dispongo/dispongo de", puede haber un número ilimitado de ellos, por ejemplo:
+	"Mis utensilios son sarten y horno"	
+	"Dispongo de sarten y horno"
+
+	Tambien puedes indicar de que ingredientes o utensilios no dispones , poniendo "No" delante, ejemplo:
+	"No tengo kiwis"
+	"No dispongo de sarten"
+	"No tengo sarten ni kiwis"
+ *Nota: se pueden mezclar los ingredientes y los utensilios en la consulta "tengo/dispongo/dispongo de"*
+
+ -Se le puede especificar el tipo de comida que se quiere precediendola por la palabras "quiero", "deseo", "hacer", por ejemplo:
+	"Deseo tarta"
+	"Quiero una pizza"
+
+ -Se le puede indicar tambien de cuanto tiempo dispones, esto puede ser especificandole los minutos u horas exactos:
+	"Dispongo de 15 minutos"
+	"Tengo 2 horas"
+ O con lenguaje coloquial, "Poco" (20 min), "Mucho" (45 min), "Bastante" (60 min),"Demasiado"(más de 60 min). Ejemplos:
+	"Tengo poco tiempo"
+	"Dispongo de demasiado tiempo"
+
+-Por último se le puede indicar la dicifultad del plato, especificando el nivel y las palabras "nivel" o "dificultad", este te devolveria recetas de ese nivel de dificultad o menor
+	Para una receta fácil serían, entre otros:
+	"Nivel facil"
+	"Poca dificultad"
+	Para una receta de nivel medio serían, entre otros:
+	"Nivel medio"
+	"Dificultad moderada"
+	Para una receta difícil serían, entre otros:
+	"Nivel experto"
+	"Dificultad alta"
+
+Obviamente todas estas consultas pueden introducirse a la vez para dar busquedas más concretas y colocarse en el orden que se quiera.
+ 
+
+

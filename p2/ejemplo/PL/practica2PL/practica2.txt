@@ -1,0 +1,4 @@
+Iago Fernández Garrido
+Practica 2
+El validador nos devolverá tres errores concretos , falta de cabecera, cabecera mal situada y un cierre incorrecto.
+La única peculiaridad destacable seria que en el .l detectamos los comentarios pero no hacemos nada con ellos despues ya que al seer comentarios solo es necesario detectarlos para que no entre en conflicto con el resto del fichero.

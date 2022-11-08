@@ -1,0 +1,3 @@
+Iago Fernández Garrido
+Practica 1
+La única peculiaridad destacable en la práctica es la deteccion de los carácteres espceciales como los acentos y dieresis que cuentan como dos debido a la implementación del propio flex. Tambien solo detecta aquellos del alfabeto español debido a que la complejidad de añadir todos los carácteres especiales seria demasiada.

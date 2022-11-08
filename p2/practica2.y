@@ -1,6 +1,9 @@
 %{
 #include <stdio.h>
+#include <string.h>
+#define ERROR_HEADER "XML Syntax Error:"
 
+extern int yylineno;
 extern int yylex();
 void yyerror (char const *);
 %}
@@ -9,33 +12,48 @@ void yyerror (char const *);
 	char* valStr;
 }
 
-%define parse.error verbose
 %token <valStr> TAG_BEGIN TAG_END TAG_CONTENT
-%type <valStr> content
+%token <valStr> HEADER COMMENT
+%type <valStr> content xml_doc
 %start S
 
 %%
 
-S : lista_temperaturas {printf("Temperatura Media en Total: %f C\n",$1/(float)numMedidas);} 
+S : HEADER xml_doc	{printf("The XML syntax is correct.\n");}
+	| xml_doc		{printf("The XML syntax is correct.\n");}
+	| TAG_CONTENT 	{printf("%s Missing tag for content '%s'\n", ERROR_HEADER, yylval.valStr);} 
+	| TAG_BEGIN 	{printf("%s Missing closing tag for tag '%s'\n", ERROR_HEADER, yylval.valStr);} 
+	| TAG_END 		{printf("%s Missing opening tag for tag '%s'\n", ERROR_HEADER, yylval.valStr);}
 	;
-lista_temperaturas : lista_temperaturas medicion {$$ = $1 + $2; numMedidas++;}
-	| medicion {$$ = $1; numMedidas++;}
-	;
-medicion : fecha ENTERO temperatura {if ($2 == 12) {
-				printf ("Temperatura a las 12H día %c: %f C\n", $3, $1);
-				}
-				$$ = $3;
+
+xml_doc : content
+		{
+			$$ = $1;
+		}
+		| COMMENT xml_doc
+		{
+			$$ = $2;
+		}
+		| COMMENT {}
+		;
+
+content : TAG_BEGIN content TAG_END
+		{
+			if (strcmp($1, $3) != 0) {
+				printf("%s Ending tag '%s' does not match starting tag '%s' at line %d.\n", ERROR_HEADER, $3, $1, yylineno);
+				YYERROR;
 			}
-			| ENTERO temperatura {if ($1 == 12) {
-				printf ("Temperatura a las 12H: %f C\n", $2);
-				}
-				$$ = $2;
-			}
-	;
-temperatura : VALOR_TEMPERATURA CENTIGRADOS {$$ = $1;}
-	| VALOR_TEMPERATURA FARENHEIT {$$ = (($1 - 32.0) * 5.0) / 9.0;}
-	;
-fecha : ENTERO BARRA ENTERO BARRA ENTERO {$$ = '/';};
+			$$ = $2;
+		}
+		| content content {}
+		| TAG_CONTENT {}
+		| HEADER
+		{
+			printf("%s The header can only be at the beginning of the document. It was found at line %d.\n", ERROR_HEADER, yylineno); 
+			YYERROR;
+		}
+		;
+
 
 %%
 int main(int argc, char *argv[]) {

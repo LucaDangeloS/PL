@@ -1,8 +1,8 @@
 FUENTE = practica2
-PRUEBA = practica2_ejemplo1.xml
+PRUEBA = ejemplo_incorrecto_5.xml
 LIB = lfl
 
-all: compile clean run
+all: compile run
 
 compile:
 	flex $(FUENTE).l
