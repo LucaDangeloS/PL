@@ -11,9 +11,10 @@ void yyerror (char const *);
 %union {
 	char* valStr;
 }
-
+%error-verbose
 %token <valStr> TAG_BEGIN TAG_END TAG_CONTENT
 %token <valStr> HEADER COMMENT
+%token <valStr> MALFORMED_TAG
 %type <valStr> content xml_doc
 %start S
 
@@ -26,7 +27,7 @@ S : HEADER xml_doc	{printf("The XML syntax is correct.\n");}
 	| TAG_END 		{printf("%s Missing opening tag for tag '%s'\n", ERROR_HEADER, yylval.valStr);}
 	;
 
-xml_doc : content
+xml_doc : TAG_BEGIN content TAG_END
 		{
 			$$ = $1;
 		}
@@ -35,6 +36,15 @@ xml_doc : content
 			$$ = $2;
 		}
 		| COMMENT {}
+		| xml_doc COMMENT
+		{
+			$$ = $1;
+		}
+		| content 
+		{
+			printf("%s The XML file must have a root element.\n", ERROR_HEADER);
+			YYERROR;
+		}
 		;
 
 content : TAG_BEGIN content TAG_END
@@ -46,10 +56,16 @@ content : TAG_BEGIN content TAG_END
 			$$ = $2;
 		}
 		| content content {}
-		| TAG_BEGIN TAG_CONTENT TAG_END {}
+		| TAG_CONTENT {}
+		| COMMENT {}
 		| HEADER
 		{
 			printf("%s The header can only be at the beginning of the document. It was found at line %d.\n", ERROR_HEADER, yylineno); 
+			YYERROR;
+		}
+		| MALFORMED_TAG
+		{
+			printf("%s Malformed tag '%s'\n", ERROR_HEADER, yylval.valStr);
 			YYERROR;
 		}
 		;

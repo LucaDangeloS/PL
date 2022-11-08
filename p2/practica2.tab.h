@@ -58,7 +58,8 @@ extern int yydebug;
     TAG_END = 259,                 /* TAG_END  */
     TAG_CONTENT = 260,             /* TAG_CONTENT  */
     HEADER = 261,                  /* HEADER  */
-    COMMENT = 262                  /* COMMENT  */
+    COMMENT = 262,                 /* COMMENT  */
+    MALFORMED_TAG = 263            /* MALFORMED_TAG  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -72,6 +73,7 @@ extern int yydebug;
 #define TAG_CONTENT 260
 #define HEADER 261
 #define COMMENT 262
+#define MALFORMED_TAG 263
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -81,7 +83,7 @@ union YYSTYPE
 
 	char* valStr;
 
-#line 85 "practica2.tab.h"
+#line 87 "practica2.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
