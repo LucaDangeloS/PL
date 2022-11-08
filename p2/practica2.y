@@ -11,7 +11,6 @@ void yyerror (char const *);
 %union {
 	char* valStr;
 }
-%error-verbose
 %token <valStr> TAG_BEGIN TAG_END TAG_CONTENT
 %token <valStr> HEADER COMMENT
 %token <valStr> MALFORMED_TAG
@@ -22,8 +21,8 @@ void yyerror (char const *);
 
 S : HEADER xml_doc	{printf("The XML syntax is correct.\n");}
 	| xml_doc		{printf("The XML syntax is correct.\n");}
-	| TAG_CONTENT 	{printf("%s Missing tag for content '%s'\n", ERROR_HEADER, yylval.valStr);} 
-	| TAG_BEGIN 	{printf("%s Missing closing tag for tag '%s'\n", ERROR_HEADER, yylval.valStr);} 
+	| TAG_CONTENT 	{printf("%s Missing tag for content '%s'\n", ERROR_HEADER, yylval.valStr);}
+	| TAG_BEGIN 	{printf("%s Missing closing tag for tag '%s'\n", ERROR_HEADER, yylval.valStr);}
 	| TAG_END 		{printf("%s Missing opening tag for tag '%s'\n", ERROR_HEADER, yylval.valStr);}
 	;
 
