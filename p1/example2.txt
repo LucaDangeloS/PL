@@ -1,0 +1,3 @@
+This is a sample text with ONLY ONE sentece, in which there is a number with dot: 1.29842399, 
+and other number with comma: 1,29337349.
+..  ... ..

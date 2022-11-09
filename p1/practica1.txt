@@ -1,2 +1,19 @@
 Autor: Luca D'angelo Sabin
 
+    Este programa cuenta el número de caracteres, palabras, palabras en mayúsculas, palabras en minúsculas, números y sentencias 
+de un input dado y los imprime por pantalla.
+
+    El programa cuenta como palabra cualquier secuencia de caracteres que no contenga un '.' y contenga como mínimo un carácter 
+alfanumérico.
+    Además, para contabilizar las palabras en mayúsculas/minúsculas, se excluyen signos de puntuación o caracteres especiales, 
+por lo que "P'''-?-," contaría como una palabra en mayúscula.
+
+    Los signos '?' y '!' que normalmente terminarían una sentencia en frases, solo cuentan como final de una sentencia si está 
+seguido de un espacio o salto de línea (no encontré manera de detectar si está al final del fichero sin tener un salto 
+de línea o espacio al final). Esto es para adecuarse al ejemplo "a2ki?-)7" del enunciado de la práctica y lo detectase.
+como una palabra.
+
+Los números también son contabilizados si tienen una ',' o un '.' (es decir, si tiene decimales).
+
+    Una sentencia es cualquier texto que no sea espacios en blanco o puntuación seguida que acabe con un '.'. Por ejemplo, "..  ... .." 
+no sería considerada una sentencia.

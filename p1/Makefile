@@ -1,5 +1,5 @@
 FUENTE = practica1
-PRUEBA = practica1.txt
+PRUEBA = example3.txt
 
 all: compile run
 

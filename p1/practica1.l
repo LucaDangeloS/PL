@@ -1,31 +1,38 @@
 %{
 unsigned charCount = 0, wordCount = 0, upperCaseCount = 0, lowerCaseCount = 0, numericCount = 0, sentenceCount = 0;
 %}
-punctuation [\\,':;(){}\[\]\-_+?!]
-ending-punctuation [\.]
-exclude-empty-parenthesis [\[({][\]})]
-whitespace [ \t]+
+
+%start NUMBER
+%start ENDING_PUNCTUATION
+%start UPPER_CASE_WORD
+%start MIXED_WORD
+
+
+whitespace [ \t\n]+
+trailing ({whitespace})
+punctuation [/\\,':;(){}\[\]\-_+]
 dots [\.]+
-upper-case ([A-ZÁÀÂÉÈÊÍÌÎÓÒÔÚÙÛÑ]|{punctuation})
-lower-case ([a-záàâéèêíìîóòôúùûñ]|{punctuation})
-mixed ({upper-case}|{lower-case}|{numeric}|{punctuation})
+ending-punctuation ([\.]|{ending-exclamation}|{ending-question})
+ending-exclamation [\!]({trailing})
+ending-question [\?]({trailing})
+exclude-empty-parenthesis [\[({][\]})]
 numeric [0-9]
-sentence [^\.]+
-eol \n
+punctuated-numeric ({numeric}+(\.|,){numeric}+)
+
+upper-case ([A-ZÁÀÂÉÈÊÍÌÎÓÒÔÚÙÛÑÇ]|{punctuation})
+lower-case ([a-záàâéèêíìîóòôúùûñç]|{punctuation})
+mixed ({upper-case}|{lower-case}|{numeric}|{punctuation})
+number ({numeric}+|{punctuated-numeric})
 %%
-{whitespace}                    	{}
-{punctuation}+                  	{charCount += yyleng; printf("Punctuation: %s\n", yytext);}
-{lower-case}+						{wordCount++; lowerCaseCount++; charCount += yyleng; printf("Lower-case: %s\n", yytext);}
-{upper-case}+						{wordCount++; upperCaseCount++; charCount += yyleng; printf("Upper-case: %s\n", yytext);}
-{numeric}+      					{wordCount++; numericCount++; charCount += yyleng; printf("Numeric: %s\n", yytext);}
-{mixed}+                        	{wordCount++; charCount += yyleng; printf("Mixed: %s\n", yytext);}
-{upper-case}+{ending-punctuation}+	{sentenceCount++; wordCount++; upperCaseCount++; charCount += yyleng;}
-{lower-case}+{ending-punctuation}+	{sentenceCount++; wordCount++; lowerCaseCount++; charCount += yyleng;}
-{numeric}+{ending-punctuation}+     {sentenceCount++; wordCount++; numericCount++; charCount += yyleng;}
-{mixed}+{ending-punctuation}+		{sentenceCount++; wordCount++; charCount += yyleng;}
-{dots}                          	{charCount += yyleng;}
-{eol}	                        	{}
-.	                            	{charCount++;}
+{whitespace}                    			{}
+{number}									{BEGIN ENDING_PUNCTUATION; wordCount++; numericCount++; charCount += yyleng;}
+{lower-case}+								{BEGIN ENDING_PUNCTUATION; wordCount++; lowerCaseCount++; charCount += yyleng;}
+{upper-case}+								{BEGIN ENDING_PUNCTUATION; wordCount++; upperCaseCount++; charCount += yyleng;}
+{mixed}+                        			{BEGIN ENDING_PUNCTUATION; wordCount++; charCount += yyleng;}
+<ENDING_PUNCTUATION>{ending-punctuation}	{sentenceCount++; charCount += yyleng;}
+{punctuation}+                  			{charCount += yyleng;}
+{ending-punctuation}+                       {charCount += yyleng;}
+.	                            			{charCount++;}
 %%
 int main()
 {
