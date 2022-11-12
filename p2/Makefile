@@ -1,5 +1,5 @@
 FUENTE = practica2
-PRUEBA = ejemplo_incorrecto_1.xml
+PRUEBA = ejemplo_correcto_6.xml
 LIB = lfl
 
 all: compile run

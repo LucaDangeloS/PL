@@ -5,8 +5,9 @@
 header "<?xml".+"?>"
 comment "<!--".+"-->"
 symbols [?!¿¡:;>/\\\.\-_'" ]
-word [{symbols}a-zA-Z0-9ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ]*
-tag_name [a-zA-Z0-9\-_]+
+letras_tilde ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ
+word [{symbols}a-zA-Z0-9{letras_tilde}]*
+tag_name [{letras_tilde}a-zA-Z0-9\-_]+
 tag_begin_opening "<"
 content {word}
 tag_end_opening "</"
@@ -19,7 +20,6 @@ malformed_tag   "<".
 {tag_end}       {yytext[strlen(yytext)-1] = '\0'; yylval.valStr = strdup(yytext+2); return TAG_END;}
 {comment}       {yylval.valStr = strdup(yytext); return COMMENT;}
 {header}        {yylval.valStr = strdup(yytext); return HEADER;}
-{malformed_tag} {yylval.valStr = strdup(yytext); return MALFORMED_TAG;}
 {content}       {yylval.valStr = strdup(yytext); return TAG_CONTENT;}
 \n              { yylineno++; }
 .               {}

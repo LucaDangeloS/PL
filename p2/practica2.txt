@@ -1,2 +1,16 @@
 Autor: Luca D'angelo Sabin
 
+    Este programa, dado un input de un fichero XML, devuelve si la sintaxis de ese fichero es correcta. So no es correcta 
+señala cuál es el error y en que línea se encuentra. 
+Cabe destacar que solo muestra el primer error con el que se encuentra y para la ejecución del programa es ese punto.
+    El contenido de las cabeceras no es evaluado, por lo que, con tal de que las etiquetas de la cabecera estén bien, no se va a 
+considerar incorrecta la sintaxis.
+    Un archivo xml con la sintaxis válida puede no tener una cabecera.
+
+Son considerados formatos de XML no válidos aquellos que:
+    - Etiquetas cuya apertura y cierre no coinciden en nombre (ejemplo_incorrecto_1.xml, ejemplo_incorrecto_4.xml)
+    - No tienen solamente una etiqueta raíz (ejemplo_incorrecto_3.xml)
+    - Existe más de una cabecera en el archivo (ejemplo_incorrecto_2.xml)
+    - Etiquetas que no tienen nombre (mal formadas) (ejemplo_incorrecto_5.xml)
+    - La cabecera, si presente, no se encuentra en la primera línea del archivo (ejemplo_incorrecto_6.xml)
+    - Etiquetas que no están cerradas (ejemplo_incorrecto_7.xml)
