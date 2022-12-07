@@ -20,6 +20,7 @@ malformed_tag   "<".
 {tag_end}       {yytext[strlen(yytext)-1] = '\0'; yylval.valStr = strdup(yytext+2); return TAG_END;}
 {comment}       {yylval.valStr = strdup(yytext); return COMMENT;}
 {header}        {yylval.valStr = strdup(yytext); return HEADER;}
+{malformed_tag} {yylval.valStr = strdup(yytext); return MALFORMED_TAG;}
 {content}       {yylval.valStr = strdup(yytext); return TAG_CONTENT;}
 \n              { yylineno++; }
 .               {}
