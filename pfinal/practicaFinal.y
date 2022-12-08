@@ -13,47 +13,48 @@ void yyerror (char const *);
 	char* valStr;
 	char valChar;
 	int valInt;
-	float valReal;
+	float valFloat;
 }
-%token <valStr> ASSIGN 
-%token <valStr> WHILE
-%token <valStr> DO
-%token <valStr> END_WHILE
-%token <valStr> IF
-%token <valStr> THEN
-%token <valStr> ELSE
-%token <valStr> END_IF
-%token <valStr> FROM
-%token <valStr> TO
-%token <valStr> END_FOR
-%token <valStr> RETURN
-%token <valStr> PROCEDURE
-%token <valStr> FUNCTION
-%token <valStr> START
-%token <valStr> END_PROCEDURE
-%token <valStr> END_FUNCTION
-%token <valStr> INT_T
-%token <valStr> REAL_T
-%token <valStr> STRING_T
-%token <valStr> BOOL_T
-%token <valStr> REGISTER_T
-%token <valStr> END_REGISTER_T
-%token <valStr> PRINT
-%token <valStr> READ
+
+
+/* variables and assignation */
 %token <valStr> VAR
-%token <valStr> PLUS
-%token <valStr> MINUS
-%token <valStr> MULT
-%token <valStr> DIV
-%token <valStr> MOD
-%token <valStr> POW
-%token <valStr> EQ
-%token <valStr> NEQ
-%token <valStr> INT
-%token <valStr> REAL
+%token <valStr> ASSIGN 
+
+/* basic flux control */
+/* While loop */
+%token <valStr> WHILE DO END_WHILE
+/* Conditional flow */
+%token <valStr> IF THEN ELSE END_IF
+/* For loop */
+%token <valStr> FROM TO END_FOR
+
+/* functions */
+%token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE  END_FUNCTION 
+
+/* data types definitions */
+%token <valStr> INT_T REAL_T STRING_T BOOL_T
+%token <valStr> REGISTER_T END_REGISTER_T
+
+/* data types */
+%token <valInt> INT
+%token <valFloat> REAL
 %token <valStr> STRING
 %token <valStr> COLON
-%token <valStr> CHAR
+%token <valChar> CHAR
+
+/* basic math */
+%token <valStr> PLUS MINUS MULT DIV MOD POW
+
+/* basic logic */
+%token <valStr> EQ NEQ
+
+/* basic I/O */
+%token <valStr> PRINT READ
+
+
+
+
 %start S
 
 %%
