@@ -35,13 +35,18 @@ START           (?i:START)
 END_PROCEDURE   (?i:END_PROCEDURE)
 END_FUNCTION    (?i:END_FUNCTION)
 
-/* basic data types */
+/* data types definitions */
 INT_T           (?i:INTEGER)
 REAL_T          (?i:REAL)
 STRING_T        (?i:STRING)
 BOOL_T          (?i:BOOL)
 REGISTER_T      (?i:REGISTER)
 END_REGISTER_T  (?i:END_REGISTER)
+
+/* data types */
+INT             {digit}+
+REAL            {digit}+\.{digit}+
+STRING          {quote}{word}{quote}
 
 /* basic math */
 PLUS    "+"
@@ -61,7 +66,6 @@ READ    (?i:READ)
 
 
 %%
-{WHILE}         {return WHILE;}
 {WHILE}         {return WHILE;}
 {DO}            {return DO;}
 {END_WHILE}     {return END_WHILE;}
@@ -83,7 +87,7 @@ READ    (?i:READ)
 {STRING_T}      {return STRING_T;}
 {BOOL_T}        {return BOOL_T;}
 {REGISTER_T}    {return REGISTER_T;}
-{END_REGISTER_T}{return END_REGISTER_T;}
+{END_REGISTER_T} {return END_REGISTER_T;}
 {PRINT}         {return PRINT;}
 {READ}          {return READ;}
 {VAR}           {return VAR;}
@@ -96,16 +100,13 @@ READ    (?i:READ)
 {POW}           {return POW;}
 {EQ}            {return EQ;}
 {NEQ}           {return NEQ;}
-{digit}+        {return INT;}
-{digit}+{.}{digit}+ {return REAL;}
-{quote}{word}{quote} {return STRING;}
-{word}          {return ID;}
+{INT}           {return INT;}
+{REAL}          {return REAL;}
+{STRING}        {return STRING;}
+{word}          {return VAR;}
 {colon}         {return COLON;}
-{tilde_letter} {return TILDE_LETTERS;}
-{letter}        {return LETTERS;}
-
-
-
+{tilde_letter}  {return CHAR;}
+{letter}        {return CHAR;}
 \n              { yylineno++; }
 .               {}
 %%
