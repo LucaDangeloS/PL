@@ -103,7 +103,6 @@ READ    (?i:READ)
 {INT}           {yylval.valInt = atoi(yytext); return INT;}
 {REAL}          {yylval.valFloat = atof(yytext); return REAL;}
 {STRING}        {yylval.valStr = strdup(yytext);return STRING;}
-{word}          {return VAR;}
 {colon}         {return COLON;}
 {tilde_letter}  {return CHAR;}
 {letter}        {return CHAR;}
