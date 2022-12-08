@@ -58,7 +58,9 @@ void yyerror (char const *);
 %start S
 
 %%
-S :   
+S : F S
+  | F
+  ;
 	;
 
 F : START       {printf("START(START)\n");}
