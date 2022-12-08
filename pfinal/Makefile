@@ -2,7 +2,7 @@ FUENTE = practicaFinal
 PRUEBA = input.txt
 LIB = lfl
 
-all: compile run
+all: compile run clean2
 
 compile:
 	flex $(FUENTE).l
@@ -18,3 +18,5 @@ run2:
 clean:
 	rm $(FUENTE) lex.yy.c $(FUENTE).tab.c $(FUENTE).tab.h
 
+clean2:
+	rm lex.yy.c $(FUENTE).tab.c $(FUENTE).tab.h
