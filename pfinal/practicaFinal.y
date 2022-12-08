@@ -58,8 +58,7 @@ void yyerror (char const *);
 %start S
 
 %%
-S :   F S
-	| F
+S :   
 	;
 
 F : START       {printf("START(START)\n");}
@@ -102,6 +101,8 @@ F : START       {printf("START(START)\n");}
 | COLON         {printf("COLON(\")\n");}
 | CHAR          {printf("CHAR(%c)\n", $1);}
 ;
+
+
 
 %%
 int main(int argc, char *argv[]) {
