@@ -1,0 +1,5 @@
+FUNCTION foo() INT:
+    RETURN 10;
+PROCEDURE bar() DO
+    PRINT "Hello, world!"
+END_PROCEDURE
