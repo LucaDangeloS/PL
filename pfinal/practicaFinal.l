@@ -7,7 +7,7 @@
 digit   [0-9]
 letter  [a-zA-Z]
 tilde_letter [ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ]
-word [{digit}{letter}]*
+word [{digit}{letter}]+
 quote ["]
 colon [:]
 /* variables and assignation */
@@ -89,7 +89,6 @@ READ    (?i:READ)
 {END_REGISTER_T} {return END_REGISTER_T;}
 {PRINT}         {return PRINT;}
 {READ}          {return READ;}
-{VAR}           {return VAR;}
 {ASSIGN}        {return ASSIGN;}
 {PLUS}          {return PLUS;}
 {MINUS}         {return MINUS;}
@@ -99,9 +98,13 @@ READ    (?i:READ)
 {POW}           {return POW;}
 {EQ}            {return EQ;}
 {NEQ}           {return NEQ;}
+
 {INT}           {yylval.valInt = atoi(yytext); return INT;}
 {REAL}          {yylval.valFloat = atof(yytext); return REAL;}
+{VAR}           {yylval.valStr = strdup(yytext); return VAR;}
+
 {STRING}        {yylval.valStr = strdup(yytext);return STRING;}
+
 {colon}         {return COLON;}
 {tilde_letter}  {return CHAR;}
 {letter}        {yylval.valChar = yytext[0]; return CHAR;}
