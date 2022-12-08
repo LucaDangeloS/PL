@@ -58,8 +58,11 @@ void yyerror (char const *);
 %start S
 
 %%
+S :   S F
+	| F
+	;
 
-S : ASSIGN {printf("S -> ASSIGN\n");}
+F : ASSIGN {printf("S -> ASSIGN\n");}
 | WHILE S         {printf("S -> WHILE\n");}
 | DO S            {printf("S -> DO\n");}
 | END_WHILE S     {printf("S -> END_WHILE\n");}
@@ -99,6 +102,7 @@ S : ASSIGN {printf("S -> ASSIGN\n");}
 | STRING S        {printf("S -> STRING\n");}
 | COLON S         {printf("S -> COLON\n");}
 | CHAR S          {printf("S -> CHAR\n");}
+;
 
 %%
 int main(int argc, char *argv[]) {
