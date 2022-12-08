@@ -101,7 +101,7 @@ F : ASSIGN {printf("S -> ASSIGN\n");}
 | REAL          {printf("S -> REAL\n");}
 | STRING        {printf("S -> STRING\n");}
 | COLON         {printf("S -> COLON\n");}
-| CHAR          {printf("S -> CHAR\n");}
+| CHAR          {printf("S -> CHAR (%c)\n", $1);}
 ;
 
 %%
