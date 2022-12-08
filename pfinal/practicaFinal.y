@@ -8,6 +8,7 @@ extern int yylex();
 void yyerror (char const *);
 %}
 
+%define parse.error verbose
 %union {
 	char* valStr;
 	char valChar;
