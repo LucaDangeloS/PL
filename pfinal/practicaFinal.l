@@ -104,7 +104,7 @@ READ    (?i:READ)
 {STRING}        {yylval.valStr = strdup(yytext);return STRING;}
 {colon}         {return COLON;}
 {tilde_letter}  {return CHAR;}
-{letter}        {return CHAR;}
+{letter}        {yylval.valChar = yytext[0]; return CHAR;}
 \n              { yylineno++; }
 .               {}
 %%
