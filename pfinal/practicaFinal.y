@@ -59,9 +59,8 @@ void yyerror (char const *);
 
 %%
 S : F S
-  | F
-  ;
-	;
+| F
+;
 
 F : START       {printf("START(START)\n");}
 | WHILE         {printf("WHILE(WHILE)\n");}
