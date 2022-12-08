@@ -10,6 +10,9 @@ void yyerror (char const *);
 
 %union {
 	char* valStr;
+	char valChar;
+	int valInt;
+	float valReal;
 }
 %token <valStr> ASSIGN 
 %start S

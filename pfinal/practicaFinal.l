@@ -6,7 +6,7 @@
 /* basic definitions */
 digit   [0-9]
 letter  [a-zA-Z]
-tilde_letters ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ
+tilde_letters [ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ]
 word [{digit}{letter}]*
 quote ["]
 colon [:]
@@ -36,12 +36,12 @@ END_PROCEDURE   (?i:END_PROCEDURE)
 END_FUNCTION    (?i:END_FUNCTION)
 
 /* basic data types */
-INT             (?i:INTEGER)
-REAL            (?i:REAL)
-STRING          (?i:STRING)
-BOOL            (?i:BOOL)
-REGISTER        (?i:REGISTER)
-END_REGISTER    (?i:END_REGISTER)
+INT_T           (?i:INTEGER)
+REAL_T          (?i:REAL)
+STRING_T        (?i:STRING)
+BOOL_T          (?i:BOOL)
+REGISTER_T      (?i:REGISTER)
+END_REGISTER_T  (?i:END_REGISTER)
 
 /* basic math */
 PLUS    "+"
@@ -61,7 +61,7 @@ READ    (?i:READ)
 
 
 %%
-{MINUS}         {return ASSIGN;}
+{WHILE}         {return WHILE;}
 \n              { yylineno++; }
 .               {}
 %%
