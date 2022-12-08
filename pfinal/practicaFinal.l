@@ -10,7 +10,6 @@ tilde_letter [ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ]
 word [{digit}{letter}]*
 quote ["]
 colon [:]
-
 /* variables and assignation */
 VAR             {word}
 ASSIGN          "<-"
