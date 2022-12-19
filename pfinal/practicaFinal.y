@@ -59,49 +59,50 @@ void yyerror (char const *);
 
 %%
 S : F S
-| F
+	| F
 ;
 
-F : START       {printf("START(START)\n");}
-| WHILE         {printf("WHILE(WHILE)\n");}
-| DO            {printf("DO(DO)\n");}
-| END_WHILE     {printf("END_WHILE(END_WHILE)\n");}
-| IF            {printf("IF(IF)\n");}
-| THEN          {printf("THEN(THEN)\n");}
-| ELSE          {printf("ELSE(ELSE)\n");}
-| END_IF        {printf("END_IF(END_IF)\n");}
-| FROM          {printf("FROM(FROM)\n");}
-| TO            {printf("TO(TO)\n");}
-| END_FOR       {printf("END_FOR(END_FOR)\n");}
-| RETURN        {printf("RETURN(RETURN)\n");}
-| PROCEDURE     {printf("PROCEDURE(PROCEDURE)\n");}
-| FUNCTION      {printf("FUNCTION(FUNCTION)\n");}
-| END_PROCEDURE {printf("END_PROCEDURE(END_PROCEDURE)\n");}
-| END_FUNCTION  {printf("END_FUNCTION(END_FUNCTION)\n");}
-| INT_T         {printf("INT_T(INT)\n");}
-| REAL_T        {printf("REAL_T(REAL)\n");}
-| STRING_T      {printf("STRING_T(STRING)\n");}
-| BOOL_T        {printf("BOOL_T(BOOL)\n");}
-| REGISTER_T    {printf("REGISTER_T(REGISTER)\n");}
-| END_REGISTER_T {printf("END_REGISTER_T(END_REGISTER)\n");}
-| PRINT         {printf("PRINT(PRINT)\n");}
-| READ          {printf("READ(READ)\n");}
-| VAR           {printf("VAR(%s)\n",$1);}
-| ASSIGN        {printf("ASSIGN(<-)\n");}
-| PLUS          {printf("PLUS(*)\n");}
-| MINUS         {printf("MINUS(-)\n");}
-| MULT          {printf("MULT(*)\n");}
-| DIV           {printf("DIV(/)\n");}
-| MOD           {printf("MOD(mod)\n");}
-| POW           {printf("POW(^)\n");}
-| EQ            {printf("EQ(=)\n");}
-| NEQ           {printf("NEQ(<>)\n");}
-| INT           {printf("INT(%d)\n",$1);}
-| REAL          {printf("REAL(%f)\n",$1);}
-| STRING        {printf("STRING(%s)\n",$1);}
-| COLON         {printf("COLON(\")\n");}
-| CHAR          {printf("CHAR(%c)\n", $1);}
-;
+F : START       	{printf("START(START)\n");}
+	| WHILE         {printf("WHILE(WHILE)\n");}
+	| DO            {printf("DO(DO)\n");}
+	| END_WHILE     {printf("END_WHILE(END_WHILE)\n");}
+	| IF            {printf("IF(IF)\n");}
+	| THEN          {printf("THEN(THEN)\n");}
+	| ELSE          {printf("ELSE(ELSE)\n");}
+	| END_IF        {printf("END_IF(END_IF)\n");}
+	| FROM          {printf("FROM(FROM)\n");}
+	| TO            {printf("TO(TO)\n");}
+	| END_FOR       {printf("END_FOR(END_FOR)\n");}
+	| RETURN        {printf("RETURN(RETURN)\n");}
+	| PROCEDURE     {printf("PROCEDURE(PROCEDURE)\n");}
+	| FUNCTION      {printf("FUNCTION(FUNCTION)\n");}
+	| END_PROCEDURE {printf("END_PROCEDURE(END_PROCEDURE)\n");}
+	| END_FUNCTION  {printf("END_FUNCTION(END_FUNCTION)\n");}
+	| INT_T         {printf("INT_T(INT)\n");}
+	| REAL_T        {printf("REAL_T(REAL)\n");}
+	| STRING_T      {printf("STRING_T(STRING)\n");}
+	| BOOL_T        {printf("BOOL_T(BOOL)\n");}
+	| REGISTER_T    {printf("REGISTER_T(REGISTER)\n");}
+	| END_REGISTER_T {printf("END_REGISTER_T(END_REGISTER)\n");}
+	| PRINT         {printf("PRINT(PRINT)\n");}
+	| READ          {printf("READ(READ)\n");}
+	| VAR           {printf("VAR(%s)\n",$1);}
+	| ASSIGN        {printf("ASSIGN(<-)\n");}
+	| PLUS          {printf("PLUS(*)\n");}
+	| MINUS         {printf("MINUS(-)\n");}
+	| MULT          {printf("MULT(*)\n");}
+	| DIV           {printf("DIV(/)\n");}
+	| MOD           {printf("MOD(mod)\n");}
+	| POW           {printf("POW(^)\n");}
+	| EQ            {printf("EQ(=)\n");}
+	| NEQ           {printf("NEQ(<>)\n");}
+	| INT           {printf("INT(%d)\n",$1);}
+	| REAL          {printf("REAL(%f)\n",$1);}
+	| STRING        {printf("STRING(%s)\n",$1);}
+	| COLON         {printf("COLON(\")\n");}
+	| CHAR          {printf("CHAR(%c)\n", $1);}
+	| PRINT			{printf("PRINT(PRINT)\n");}
+	;
 
 
 
