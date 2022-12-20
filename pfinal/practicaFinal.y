@@ -1,8 +1,7 @@
 %{
 #include <stdio.h>
 #include <string.h>
-#include <stdarg.h>
-#include "utils.h"
+#include <stdlib.h>
 #define ERROR_HEADER "Error: "
 #define WARNING_HEADER "Warning: "
 
@@ -10,21 +9,13 @@ extern int yylineno;
 extern int yylex();
 void yyerror (char const *);
 
+char* mainSegment;
+void initializeMain();
+void appendToMain(char* mainSegment, char* str, size_t size);
 %}
 
 %code requires {
-	typedef enum { STRING_ARG, CHAR_ARG, INT_ARG, FLOAT_ARG, BOOL_ARG } ARG_T;
-	typedef struct {
-		ARG_T arg_type;
-		union {
-			char* valStr;
-			int valInt;
-			float valFloat;
-			char valChar;
-			int valBool;
-		} arg_val;
-		char* arg_name;
-	} symbol_t;
+	#include "utils.h"
 }
 
 %define parse.error verbose
@@ -77,48 +68,62 @@ void yyerror (char const *);
 /* misc */
 %token <valStr> COMMENT WORD COMMA COLON LPAREN RPAREN
 
-%type <valStr> print_arg
-
-%type <valSymbol> symbol_def func_call built_ins base_type_symbol assignment
+%type <valSymbol> base_type_symbol
 %type <arg_type> base_type
+%type <valStr> print_args print_arg assignment read_func function_call procedure_call base_term S atomic func_call_params print_func
 
 %start S
 
 %%
+
 S : COMMENT
 	| S COMMENT
 	| base_term
 	| S base_term
 	;
-;
 
 base_term : atomic
+	| procedure_call {
+		printf("%s", $1);
+	}
 	| assignment
 	;
 
-atomic : func_call
+atomic : function_call
 	;
 
 // Symbols and assignments
 assignment : SYMBOL ASSIGN base_type_symbol {
 		if ($1.arg_type != $3.arg_type) {
 			char* err = (char*) malloc(100);
-			sprintf(err, "Type mismatch: %s is of type %s, but %s is of type %s", 
-				$1.arg_name, argTypeToString($1.arg_type), $3.arg_name, argTypeToString($3.arg_type));
+			sprintf(err, "Type mismatch error: %s is of type %s, but %s is of type %s in line %d", 
+				$1.arg_name, argTypeToString($1.arg_type), $3.arg_name, argTypeToString($3.arg_type), yylineno);
 			yyerror(err);
 		}
 		$1.arg_val = $3.arg_val;
-		$$ = $1;
+		
+		char str[strlen($1.arg_name) + strlen($3.arg_name) + 3];
+		strcpy(str, $1.arg_name);
+		strcat(str, " = ");
+		strcat(str, $3.arg_name);
+		strcat(str, ";");
+		$$ = str;
 	}
 	| SYMBOL ASSIGN SYMBOL {
 		if ($1.arg_type != $3.arg_type) {
 			char* err = (char*) malloc(100);
-			sprintf(err, "Type mismatch: %s is of type %s, but %s is of type %s", 
-				$1.arg_name, argTypeToString($1.arg_type), $3.arg_name, argTypeToString($3.arg_type));
+			sprintf(err, "Type mismatch: %s is of type %s, but tried to assign type %s in line %d", 
+				$1.arg_name, argTypeToString($1.arg_type), argTypeToString($3.arg_type), yylineno);
 			yyerror(err);
 		}
 		$1.arg_val = $3.arg_val;
-		$$ = $1;
+		
+		char str[strlen($1.arg_name) + strlen($3.arg_name) + 3];
+		strcpy(str, $1.arg_name);
+		strcat(str, " = ");
+		strcat(str, $3.arg_name);
+		strcat(str, ";");
+		$$ = str;
 	}
 	;
 
@@ -144,23 +149,55 @@ base_type_symbol : STRING {
 	}
 	;
 
-symbol_def : SYMBOL COLON base_type {
-		$$.arg_name = $1;
-		$$.arg_type = $3;
+// ----------------------------------
+// Procedure calls 
+
+procedure_call : print_func {
+		$$ = $1;
+	}
+	| PROCEDURE func_call_params {
+		$$ = $2;
 	}
 	;
+
+print_func : PRINT LPAREN print_args RPAREN {
+		char* str = malloc(strlen($3) + 20);
+		strcpy(str, "printf(\"");
+		strcat(str, $3);
+		strcat(str, "\");\n");
+		$$ = str;
+	}
+	;
+
 // ----------------------------------
 // Function calls
-func_call : built_ins
-	| SYMBOL func_call_params
+function_call : read_func {
+		$$ = $1;
+	}
+	| SYMBOL func_call_params {
+		$$ = $2;
+	}
 	;
 
-built_ins : PRINT LPAREN print_args RPAREN 
-	| READ SYMBOL 
+read_func :	READ LPAREN SYMBOL RPAREN {
+		$3.arg_type = STRING_ARG;
+		char str[strlen($1) + 20];
+		strcpy(str, "scanf(\"%s\", ");
+		strcat(str, $3.arg_name);
+		strcat(str, ");");
+		$$ = str;
+	}
 	;
 
-print_args : print_arg { printf("%s\n", $1); }
-	| print_args COMMA print_arg { printf("%s\n", $3); }
+print_args : print_arg { 
+		char* str = malloc(strlen($1) + 1);
+		strcpy(str, $1);
+		strcat(str, "\0");
+		$$ = str;
+ 	}
+	| print_args COMMA print_arg {
+		$$ = strcat($1, $3);
+	}
 	;
 
 print_arg : STRING { $$ = $1; }
@@ -169,7 +206,7 @@ print_arg : STRING { $$ = $1; }
 	| CHAR	{ $$ = charToString($1); }
 	| LOGIC	{ $$ = boolToString($1); }
 	| SYMBOL {
-		switch($1.arg_type) {
+		switch ($1.arg_type) {
 			case STRING_ARG: $$ = $1.arg_val.valStr; break;
 			case INT_ARG: $$ = intToString($1.arg_val.valInt); break;
 			case FLOAT_ARG: $$ = floatToString($1.arg_val.valFloat); break;
@@ -214,13 +251,44 @@ base_type : STRING {
 
 
 %%
+char* printHeaders() {
+	char* headers = (char*) malloc(1000);
+	sprintf(headers, 
+	"#include <stdio.h>\
+	#include <stdlib.h>\
+	#include <string.h>\n"
+	);
+	return headers;
+}
+
+void initializeMain(char* mainSegment) {
+	mainSegment = malloc(1024);
+	if (mainSegment == NULL) {
+		printf("Error allocating memory for main segment");
+		exit(1);
+	}
+	sprintf(mainSegment, "int main(int argc, char *argv[]) {\n");
+	printf("%s", mainSegment);
+}
+
+void appendToMain(char* mainSegment, char* str, size_t size) {
+	if (mainSegment == NULL) {
+		initializeMain(mainSegment);
+	}
+	printf("%s\n", mainSegment);
+	printf("Appending to main\n");
+	/* mainSegment = realloc(mainSegment, strlen(buffer) * sizeof(char) + size); */
+	strcat(mainSegment, str);
+}
+
 int main(int argc, char *argv[]) {
-extern FILE *yyin;
-char* output;
+	extern FILE *yyin;
+	char* output;
 
 	switch (argc) {
 		case 1:
 			yyin=stdin;
+			printHeaders();
 			yyparse();
 			break;
 		case 3:
@@ -232,6 +300,7 @@ char* output;
 				printf("ERROR: No se ha podido abrir el fichero.\n");
 			}
 			else {
+				printHeaders();
 				yyparse();
 				fclose(yyin);
 			}

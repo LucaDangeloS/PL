@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../p2"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"stdio.h": "c",
+			"array": "c",
+			"hash_map": "c",
+			"string_view": "c",
+			"initializer_list": "c"
+		}
+	}
+}

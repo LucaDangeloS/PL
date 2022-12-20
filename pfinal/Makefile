@@ -2,7 +2,7 @@ FUENTE = practicaFinal
 LIB = lfl
 EXTRA_FILES = utils
 EXAMPLES_FOLDER = examples/
-PRUEBA = $(EXAMPLES_FOLDER)input.txt
+PRUEBA = $(EXAMPLES_FOLDER)io.txt
 
 all: compile run clean2
 
@@ -10,6 +10,12 @@ compile:
 	flex $(FUENTE).l
 	bison -o $(FUENTE).tab.c $(FUENTE).y -yd
 	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(EXTRA_FILES).c -$(LIB) -ly
+
+debug:
+	flex $(FUENTE).l
+	bison -o $(FUENTE).tab.c $(FUENTE).y -yd
+	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(EXTRA_FILES).c -$(LIB) -ly -g
+	gdb $(FUENTE)
 
 run:
 	./$(FUENTE) < $(PRUEBA)

@@ -1,7 +1,6 @@
 %{
 #include <stdlib.h>
 #include "practicaFinal.tab.h"
-#include "utils.h"
 %}
 
 /* basic definitions */
