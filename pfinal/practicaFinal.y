@@ -10,6 +10,8 @@ extern int yylex();
 void yyerror (char const *);
  
 char* initMainSegment();
+char* methodSignatures;
+
 %}
 
 %code requires {
@@ -84,6 +86,7 @@ S : S1 {
 		strcat(finalStr , $1);
 		strcat(finalStr , "}\n\0");
 		printf("%s", finalStr);
+		printf("%s", methodSignatures);
 	}
 	;
 
@@ -164,7 +167,7 @@ base_type_symbol : STRING {
 		$$.arg_val.valChar = $1;
 	}
 	| LOGIC {
-		$$.arg_type = BOOL_ARG;
+		$$.arg_type = LOGIC_ARG;
 		$$.arg_val.valBool = $1;
 	}
 	;
@@ -181,11 +184,44 @@ procedure_call : print_func {
 	;
 
 print_func : PRINT LPAREN print_args RPAREN {
+		$$ = $3;
+	}
+	;
+
+print_args : print_arg { 
+		char* str = malloc(strlen($1) + 20);
+		strcpy(str, "\tprintf(\"");
+		strcat(str, $1);
+		strcat(str, "\");\n");
+		$$ = str;
+ 	}
+	| print_args COMMA print_arg {
 		char* str = malloc(strlen($3) + 20);
 		strcpy(str, "\tprintf(\"");
 		strcat(str, $3);
 		strcat(str, "\");\n");
-		$$ = str;
+		strcat($1, str);
+		$$ = $1;
+	}
+	;
+
+print_arg : STRING { 
+		$$ = $1;
+	}
+	| INT 	{
+		$$ = intToString($1);
+	}
+	| REAL	{
+		$$ = floatToString($1);
+	}
+	| CHAR	{
+		$$ = charToString($1);
+	}
+	| LOGIC	{
+		$$ = boolToString($1);
+	}
+	| SYMBOL {
+		$$ = $1.arg_name;
 	}
 	;
 
@@ -206,33 +242,6 @@ read_func :	READ LPAREN SYMBOL RPAREN {
 		strcat(str, $3.arg_name);
 		strcat(str, ");");
 		$$ = str;
-	}
-	;
-
-print_args : print_arg { 
-		char* str = malloc(strlen($1) + 1);
-		strcpy(str, $1);
-		strcat(str, "\0");
-		$$ = str;
- 	}
-	| print_args COMMA print_arg {
-		$$ = strcat($1, $3);
-	}
-	;
-
-print_arg : STRING { $$ = $1; }
-	| INT 	{ $$ = intToString($1); }
-	| REAL	{ $$ = floatToString($1); }
-	| CHAR	{ $$ = charToString($1); }
-	| LOGIC	{ $$ = boolToString($1); }
-	| SYMBOL {
-		switch ($1.arg_type) {
-			case STRING_ARG: $$ = $1.arg_val.valStr; break;
-			case INT_ARG: $$ = intToString($1.arg_val.valInt); break;
-			case FLOAT_ARG: $$ = floatToString($1.arg_val.valFloat); break;
-			case CHAR_ARG: $$ = charToString($1.arg_val.valChar); break;
-			case BOOL_ARG: $$ = boolToString($1.arg_val.valBool); break;
-		}
 	}
 	;
 
@@ -262,7 +271,7 @@ base_type : STRING {
 		$$ = CHAR_ARG;
 	}
 	| LOGIC {
-		$$ = BOOL_ARG;
+		$$ = LOGIC_ARG;
 	}
 	;
 
@@ -275,6 +284,7 @@ base_type : STRING {
 int main(int argc, char *argv[]) {
 	extern FILE *yyin;
 	char* output;
+	methodSignatures = malloc(1024);
 
 	switch (argc) {
 		case 1:
