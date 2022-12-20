@@ -2,7 +2,7 @@ FUENTE = practicaFinal
 LIB = lfl
 EXTRA_FILES = utils
 EXAMPLES_FOLDER = examples/
-PRUEBA = $(EXAMPLES_FOLDER)io.txt
+PRUEBA = $(EXAMPLES_FOLDER)symbols.txt
 
 all: compile run clean2
 

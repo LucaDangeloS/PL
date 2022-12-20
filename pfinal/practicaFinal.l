@@ -1,5 +1,4 @@
 %{
-#include <stdlib.h>
 #include "practicaFinal.tab.h"
 %}
 
@@ -46,6 +45,7 @@ STRING_T        (?i:STRING)
 LOGIC_T         (?i:BOOL)
 REGISTER_T      (?i:REGISTER)
 END_REGISTER_T  (?i:END_REGISTER)
+CHAR_T          (?i:CHAR)
 
 /* data types */
 INT             {digit}+
@@ -100,6 +100,7 @@ COMMA  [,]
 {LOGIC_T}       {return LOGIC_T;}
 {REGISTER_T}    {return REGISTER_T;}
 {END_REGISTER_T} {return END_REGISTER_T;}
+{CHAR_T}        {return CHAR_T;}
 {PRINT}         {return PRINT;}
 {READ}          {return READ;}
 {ASSIGN}        {return ASSIGN;}
@@ -113,7 +114,7 @@ COMMA  [,]
 {EQ}            {return EQ;}
 {NEQ}           {return NEQ;}
 {LOGIC}         {yylval.valBool = (strcasecmp(yytext, "TRUE") == 0); return LOGIC;}
-{SYMBOL}        {yylval.valSymbol.arg_name = strdup(yytext); return SYMBOL;}
+{SYMBOL}        {yylval.valStr = strdup(yytext); return SYMBOL;}
 {INT}           {yylval.valInt = atoi(yytext); return INT;}
 {REAL}          {yylval.valFloat = atof(yytext); return REAL;}
 {STRING}        {yytext[strlen(yytext)-1] = '\0'; yylval.valStr = strdup(yytext+1); return STRING;}

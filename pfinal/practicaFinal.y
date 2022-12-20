@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+
+#define YYDEBUG 1
 #define ERROR_HEADER "Error: "
 #define WARNING_HEADER "Warning: "
 
@@ -11,7 +13,8 @@ void yyerror (char const *);
  
 char* initMainSegment();
 char* methodSignatures;
-
+char* identationLevel;
+// symbol_table_t* active_symbol_table;
 %}
 
 %code requires {
@@ -31,8 +34,7 @@ char* methodSignatures;
 
 
 /* variables and assignation */
-%token <valSymbol> SYMBOL
-%token <valStr> ASSIGN 
+%token <valStr> ASSIGN SYMBOL
 
 /* basic flux control */
 /* While loop */
@@ -46,7 +48,7 @@ char* methodSignatures;
 %token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE END_FUNCTION 
 
 /* data types definitions */
-%token <valStr> INT_T REAL_T STRING_T LOGIC_T
+%token <valStr> INT_T REAL_T STRING_T LOGIC_T CHAR_T
 %token <valStr> REGISTER_T END_REGISTER_T
 
 /* data types */
@@ -70,7 +72,8 @@ char* methodSignatures;
 
 %type <valSymbol> base_type_symbol
 %type <arg_type> base_type
-%type <valStr> print_args print_arg assignment read_func function_call procedure_call base_term S1 atomic func_call_params print_func
+%type <valStr> print_args print_arg assignment read_func function_call procedure_call
+%type <valStr> base_term S1 atomic func_call_params print_func symbol_define
 
 %start S
 
@@ -84,6 +87,8 @@ S : S1 {
 		strcat(finalStr , headers);
 		strcat(finalStr , mainSegment);
 		strcat(finalStr , $1);
+		strcat(finalStr , identationLevel);
+		strcat(finalStr , "return 0;\n");
 		strcat(finalStr , "}\n\0");
 		printf("%s", finalStr);
 		printf("%s", methodSignatures);
@@ -105,46 +110,47 @@ S1 : COMMENT {
 	}
 	;
 
-base_term : atomic
+base_term : atomic 
 	| procedure_call {
 		$$ = $1;
 	}
-	| assignment
+	| assignment {
+		$$ = $1;
+	}
+	| symbol_define {
+		$$ = $1;
+	}
 	;
 
 atomic : function_call
 	;
 
 // Symbols and assignments
+symbol_define : SYMBOL COLON base_type {
+		char* str = malloc(sizeof($1) + sizeof($3) + 3);
+		strcpy(str, identationLevel);
+		strcat(str, mapArgTypeToString($3));
+		strcat(str, " ");
+		strcat(str, $1);
+		strcat(str, ";\n");
+		$$ = str;
+		// addSymbol(active_symbol_table, sym);
+	}
+	;
+
 assignment : SYMBOL ASSIGN base_type_symbol {
-		if ($1.arg_type != $3.arg_type) {
-			char* err = (char*) malloc(100);
-			sprintf(err, "Type mismatch error: %s is of type %s, but %s is of type %s in line %d", 
-				$1.arg_name, argTypeToString($1.arg_type), $3.arg_name, argTypeToString($3.arg_type), yylineno);
-			yyerror(err);
-		}
-		$1.arg_val = $3.arg_val;
-		
-		char str[strlen($1.arg_name) + strlen($3.arg_name) + 3];
-		strcpy(str, $1.arg_name);
+		char str[strlen($1) + strlen($3.arg_name) + 3];
+		strcpy(str, $1);
 		strcat(str, " = ");
 		strcat(str, $3.arg_name);
 		strcat(str, ";");
 		$$ = str;
 	}
 	| SYMBOL ASSIGN SYMBOL {
-		if ($1.arg_type != $3.arg_type) {
-			char* err = (char*) malloc(100);
-			sprintf(err, "Type mismatch: %s is of type %s, but tried to assign type %s in line %d", 
-				$1.arg_name, argTypeToString($1.arg_type), argTypeToString($3.arg_type), yylineno);
-			yyerror(err);
-		}
-		$1.arg_val = $3.arg_val;
-		
-		char str[strlen($1.arg_name) + strlen($3.arg_name) + 3];
-		strcpy(str, $1.arg_name);
+		char str[strlen($1) + strlen($3) + 3];
+		strcpy(str, $1);
 		strcat(str, " = ");
-		strcat(str, $3.arg_name);
+		strcat(str, $3);
 		strcat(str, ";");
 		$$ = str;
 	}
@@ -190,16 +196,18 @@ print_func : PRINT LPAREN print_args RPAREN {
 
 print_args : print_arg { 
 		char* str = malloc(strlen($1) + 20);
-		strcpy(str, "\tprintf(\"");
+		strcpy(str, identationLevel);
+		strcat(str, "printf(");
 		strcat(str, $1);
-		strcat(str, "\");\n");
+		strcat(str, ");\n");
 		$$ = str;
  	}
 	| print_args COMMA print_arg {
 		char* str = malloc(strlen($3) + 20);
-		strcpy(str, "\tprintf(\"");
+		strcpy(str, identationLevel);
+		strcat(str, "printf(");
 		strcat(str, $3);
-		strcat(str, "\");\n");
+		strcat(str, ");\n");
 		strcat($1, str);
 		$$ = $1;
 	}
@@ -209,19 +217,16 @@ print_arg : STRING {
 		$$ = $1;
 	}
 	| INT 	{
-		$$ = intToString($1);
+		$$ = intToString($1, 1);
 	}
 	| REAL	{
-		$$ = floatToString($1);
+		$$ = floatToString($1, 1);
 	}
 	| CHAR	{
-		$$ = charToString($1);
+		$$ = charToString($1, 1);
 	}
 	| LOGIC	{
-		$$ = boolToString($1);
-	}
-	| SYMBOL {
-		$$ = $1.arg_name;
+		$$ = boolToString($1, 1);
 	}
 	;
 
@@ -236,10 +241,12 @@ function_call : read_func {
 	;
 
 read_func :	READ LPAREN SYMBOL RPAREN {
-		$3.arg_type = STRING_ARG;
+		symbol_t sym;
+		sym.arg_type = STRING_ARG;
 		char str[strlen($1) + 20];
-		strcpy(str, "scanf(\"%s\", ");
-		strcat(str, $3.arg_name);
+		strcpy(str, identationLevel);
+		strcat(str, "scanf(\"%s\", ");
+		strcat(str, $3);
 		strcat(str, ");");
 		$$ = str;
 	}
@@ -258,19 +265,19 @@ arg : base_type
 	;
 // ----------------------------------
 
-base_type : STRING {
+base_type : STRING_T {
 		$$ = STRING_ARG;
 	}
-	| INT {
+	| INT_T {
 		$$ = INT_ARG;
 	}
-	| REAL {
+	| REAL_T {
 		$$ = FLOAT_ARG;
 	}
-	| CHAR {
+	| CHAR_T {
 		$$ = CHAR_ARG;
 	}
-	| LOGIC {
+	| LOGIC_T {
 		$$ = LOGIC_ARG;
 	}
 	;
@@ -280,11 +287,13 @@ base_type : STRING {
 
 
 %%
-
 int main(int argc, char *argv[]) {
 	extern FILE *yyin;
 	char* output;
 	methodSignatures = malloc(1024);
+	identationLevel = malloc(64);
+	strcpy(identationLevel, "\t");
+	/* active_symbol_table = createSymbolTable(); */
 
 	switch (argc) {
 		case 1:
