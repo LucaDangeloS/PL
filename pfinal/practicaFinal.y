@@ -8,10 +8,8 @@
 extern int yylineno;
 extern int yylex();
 void yyerror (char const *);
-
-char* mainSegment;
-void initializeMain();
-void appendToMain(char* mainSegment, char* str, size_t size);
+ 
+char* initMainSegment();
 %}
 
 %code requires {
@@ -70,21 +68,43 @@ void appendToMain(char* mainSegment, char* str, size_t size);
 
 %type <valSymbol> base_type_symbol
 %type <arg_type> base_type
-%type <valStr> print_args print_arg assignment read_func function_call procedure_call base_term S atomic func_call_params print_func
+%type <valStr> print_args print_arg assignment read_func function_call procedure_call base_term S1 atomic func_call_params print_func
 
 %start S
 
 %%
 
-S : COMMENT
-	| S COMMENT
-	| base_term
-	| S base_term
+S : S1 {
+		char* finalStr = malloc(1024);
+		char* mainSegment = initMainSegment();
+		char* headers = printHeaders();
+
+		strcat(finalStr , headers);
+		strcat(finalStr , mainSegment);
+		strcat(finalStr , $1);
+		strcat(finalStr , "}\n\0");
+		printf("%s", finalStr);
+	}
+	;
+
+S1 : COMMENT {
+		$$ = "";
+	}
+	| S1 COMMENT {
+		$$ = $1;
+	}
+	| base_term {
+		$$ = $1;
+	}
+	| S1 base_term {
+		strcat($1, $2);
+		$$ = $1;
+	}
 	;
 
 base_term : atomic
 	| procedure_call {
-		printf("%s", $1);
+		$$ = $1;
 	}
 	| assignment
 	;
@@ -162,7 +182,7 @@ procedure_call : print_func {
 
 print_func : PRINT LPAREN print_args RPAREN {
 		char* str = malloc(strlen($3) + 20);
-		strcpy(str, "printf(\"");
+		strcpy(str, "\tprintf(\"");
 		strcat(str, $3);
 		strcat(str, "\");\n");
 		$$ = str;
@@ -251,35 +271,6 @@ base_type : STRING {
 
 
 %%
-char* printHeaders() {
-	char* headers = (char*) malloc(1000);
-	sprintf(headers, 
-	"#include <stdio.h>\
-	#include <stdlib.h>\
-	#include <string.h>\n"
-	);
-	return headers;
-}
-
-void initializeMain(char* mainSegment) {
-	mainSegment = malloc(1024);
-	if (mainSegment == NULL) {
-		printf("Error allocating memory for main segment");
-		exit(1);
-	}
-	sprintf(mainSegment, "int main(int argc, char *argv[]) {\n");
-	printf("%s", mainSegment);
-}
-
-void appendToMain(char* mainSegment, char* str, size_t size) {
-	if (mainSegment == NULL) {
-		initializeMain(mainSegment);
-	}
-	printf("%s\n", mainSegment);
-	printf("Appending to main\n");
-	/* mainSegment = realloc(mainSegment, strlen(buffer) * sizeof(char) + size); */
-	strcat(mainSegment, str);
-}
 
 int main(int argc, char *argv[]) {
 	extern FILE *yyin;
