@@ -10,8 +10,8 @@ white_space [ \t]
 quote ["]
 simple_quote [']
 colon [:]
-underscore [_]
-word [{digit}{letter}{underscore}]*
+semicolon [;]
+word [0-9a-zA-Z_]*
 
 
 /* variables and assignation */

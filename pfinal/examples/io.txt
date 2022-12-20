@@ -3,4 +3,7 @@ PRINT (9)
 PRINT (9.0)
 PRINT (TRUE)
 PRINT (FALSE, 1, 2, 3, 4)
-PRINT (symbol)
+symbol : STRING
+another_symbol : STRING
+SYM2 : STRING
+PRINT (symbol, another_symbol, SYM2)

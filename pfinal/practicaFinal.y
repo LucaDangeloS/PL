@@ -2,10 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
+#include "utils.h"
 #define YYDEBUG 1
-#define ERROR_HEADER "Error: "
-#define WARNING_HEADER "Warning: "
 
 extern int yylineno;
 extern int yylex();
@@ -14,12 +12,12 @@ void yyerror (char const *);
 char* initMainSegment();
 char* methodSignatures;
 char* identationLevel;
-// symbol_table_t* active_symbol_table;
+symbol_table_t* active_symbol_table;
 %}
 
-%code requires {
+/* %code requires {
 	#include "utils.h"
-}
+} */
 
 %define parse.error verbose
 %union {
@@ -28,8 +26,6 @@ char* identationLevel;
 	float valFloat;
 	char valChar;
 	int valBool;
-	symbol_t valSymbol;
-	ARG_T arg_type;
 }
 
 
@@ -70,10 +66,9 @@ char* identationLevel;
 /* misc */
 %token <valStr> COMMENT WORD COMMA COLON LPAREN RPAREN
 
-%type <valSymbol> base_type_symbol
-%type <arg_type> base_type
-%type <valStr> print_args print_arg assignment read_func function_call procedure_call
-%type <valStr> base_term S1 atomic func_call_params print_func symbol_define
+%type <valInt> base_type
+%type <valStr> print_args print_arg assignation read_func function_call procedure_call
+%type <valStr> base_term S1 atomic func_call_params print_func symbol_define value_print
 
 %start S
 
@@ -114,7 +109,7 @@ base_term : atomic
 	| procedure_call {
 		$$ = $1;
 	}
-	| assignment {
+	| assignation {
 		$$ = $1;
 	}
 	| symbol_define {
@@ -125,7 +120,7 @@ base_term : atomic
 atomic : function_call
 	;
 
-// Symbols and assignments
+// Symbols and assignations
 symbol_define : SYMBOL COLON base_type {
 		char* str = malloc(sizeof($1) + sizeof($3) + 3);
 		strcpy(str, identationLevel);
@@ -133,17 +128,23 @@ symbol_define : SYMBOL COLON base_type {
 		strcat(str, " ");
 		strcat(str, $1);
 		strcat(str, ";\n");
+		symbol_t* sym = createSymbol($3, $1, NULL);
+		addSymbol(active_symbol_table, sym);
 		$$ = str;
-		// addSymbol(active_symbol_table, sym);
 	}
 	;
 
-assignment : SYMBOL ASSIGN base_type_symbol {
-		char str[strlen($1) + strlen($3.arg_name) + 3];
-		strcpy(str, $1);
+assignation : SYMBOL ASSIGN value_print {
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			fprintf(stderr, "Warning: Symbol %s at line %d not defined previously\n", $1, yylineno);
+		}
+		char* str = malloc(strlen($1) + strlen($3) + 3);
+		strcpy(str, identationLevel);
+		strcat(str, $1);
 		strcat(str, " = ");
-		strcat(str, $3.arg_name);
-		strcat(str, ";");
+		strcat(str, $3);
+		strcat(str, ";\n");
 		$$ = str;
 	}
 	| SYMBOL ASSIGN SYMBOL {
@@ -156,25 +157,20 @@ assignment : SYMBOL ASSIGN base_type_symbol {
 	}
 	;
 
-base_type_symbol : STRING {
-		$$.arg_type = STRING_ARG;
-		$$.arg_val.valStr = $1;
+value_print : STRING { 
+		$$ = $1;
 	}
-	| INT {
-		$$.arg_type = INT_ARG;
-		$$.arg_val.valInt = $1;
+	| INT 	{
+		$$ = intToString($1, 0);
 	}
-	| REAL {
-		$$.arg_type = FLOAT_ARG;
-		$$.arg_val.valFloat = $1;
+	| REAL	{
+		$$ = floatToString($1, 0);
 	}
-	| CHAR {
-		$$.arg_type = CHAR_ARG;
-		$$.arg_val.valChar = $1;
+	| CHAR	{
+		$$ = charToString($1, 0);
 	}
-	| LOGIC {
-		$$.arg_type = LOGIC_ARG;
-		$$.arg_val.valBool = $1;
+	| LOGIC	{
+		$$ = boolToString($1, 0);
 	}
 	;
 
@@ -227,6 +223,14 @@ print_arg : STRING {
 	}
 	| LOGIC	{
 		$$ = boolToString($1, 1);
+	}
+	| SYMBOL {
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			fprintf(stderr, "Warning: Symbol '%s' at line %d is used but not defined previously\n", $1, yylineno);
+			sym = createSymbol(STRING_ARG, $1, NULL);
+		}
+		$$ = processSymbolForPrint(*sym);
 	}
 	;
 
@@ -285,7 +289,6 @@ base_type : STRING_T {
 
 
 
-
 %%
 int main(int argc, char *argv[]) {
 	extern FILE *yyin;
@@ -293,7 +296,7 @@ int main(int argc, char *argv[]) {
 	methodSignatures = malloc(1024);
 	identationLevel = malloc(64);
 	strcpy(identationLevel, "\t");
-	/* active_symbol_table = createSymbolTable(); */
+	active_symbol_table = createSymbolTable();
 
 	switch (argc) {
 		case 1:

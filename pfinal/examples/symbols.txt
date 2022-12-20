@@ -1,3 +1,4 @@
 x : integer
 y : string
 z : real
+x <- 1

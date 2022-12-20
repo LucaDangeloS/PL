@@ -1,6 +1,7 @@
 FUENTE = practicaFinal
 LIB = lfl
-EXTRA_FILES = utils
+UTILS = utils
+SYMBOLS = symbols
 EXAMPLES_FOLDER = examples/
 PRUEBA = $(EXAMPLES_FOLDER)symbols.txt
 
@@ -9,12 +10,9 @@ all: compile run clean2
 compile:
 	flex $(FUENTE).l
 	bison -o $(FUENTE).tab.c $(FUENTE).y -yd
-	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(EXTRA_FILES).c -$(LIB) -ly
+	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(UTILS).c $(SYMBOLS).c -$(LIB) -ly
 
-debug:
-	flex $(FUENTE).l
-	bison -o $(FUENTE).tab.c $(FUENTE).y -yd
-	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(EXTRA_FILES).c -$(LIB) -ly -g
+debug: compile
 	gdb $(FUENTE)
 
 run:
