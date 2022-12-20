@@ -4,6 +4,7 @@ PRINT (9.0)
 PRINT (TRUE)
 PRINT (FALSE, 1, 2, 3, 4)
 symbol : STRING
+symbol <- "test string"
 another_symbol : STRING
 SYM2 : STRING
 PRINT (symbol, another_symbol, SYM2)

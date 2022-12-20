@@ -18,7 +18,8 @@
 			"string_view": "c",
 			"initializer_list": "c",
 			"symbols.h": "c",
-			"utils.h": "c"
+			"utils.h": "c",
+			"stddef.h": "c"
 		}
 	}
 }

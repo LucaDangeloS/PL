@@ -87,6 +87,9 @@ S : S1 {
 		strcat(finalStr , "}\n\0");
 		printf("%s", finalStr);
 		printf("%s", methodSignatures);
+		free(finalStr);
+		free(mainSegment);
+		free(headers);
 	}
 	;
 
@@ -122,45 +125,35 @@ atomic : function_call
 
 // Symbols and assignations
 symbol_define : SYMBOL COLON base_type {
-		char* str = malloc(sizeof($1) + sizeof($3) + 3);
-		strcpy(str, identationLevel);
-		strcat(str, mapArgTypeToString($3));
-		strcat(str, " ");
-		strcat(str, $1);
-		strcat(str, ";\n");
-		symbol_t* sym = createSymbol($3, $1, NULL);
+		char* str = malloc(strlen($1) + 15);
+		sprintf(str, "%s %s;\n", mapArgTypeToString($3), $1);
+		symbol_t* sym = createSymbol($3, $1);
 		addSymbol(active_symbol_table, sym);
 		$$ = str;
 	}
 	;
 
-assignation : SYMBOL ASSIGN value_print {
+assignation : SYMBOL ASSIGN STRING {
 		symbol_t *sym = getSymbol(active_symbol_table, $1);
 		if (sym == NULL) {
 			fprintf(stderr, "Warning: Symbol %s at line %d not defined previously\n", $1, yylineno);
 		}
-		char* str = malloc(strlen($1) + strlen($3) + 3);
-		strcpy(str, identationLevel);
-		strcat(str, $1);
-		strcat(str, " = ");
-		strcat(str, $3);
-		strcat(str, ";\n");
+		char* str = malloc(strlen($1) + strlen($3) + 20);
+		snprintf(str, strlen($1) + strlen($3) + 20, "strcpy(\"%s, \"%s\");\n", $1, $3);
 		$$ = str;
 	}
-	| SYMBOL ASSIGN SYMBOL {
-		char str[strlen($1) + strlen($3) + 3];
-		strcpy(str, $1);
-		strcat(str, " = ");
-		strcat(str, $3);
-		strcat(str, ";");
+	| SYMBOL ASSIGN value_print {
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			fprintf(stderr, "Warning: Symbol %s at line %d not defined previously\n", $1, yylineno);
+		}
+		char* str = malloc(strlen($1) + strlen($3) + 1);
+		snprintf(str, strlen($1) + strlen($3) + 1, "%s = %s;\n", $1, $3);
 		$$ = str;
 	}
 	;
 
-value_print : STRING { 
-		$$ = $1;
-	}
-	| INT 	{
+value_print : INT 	{
 		$$ = intToString($1, 0);
 	}
 	| REAL	{
@@ -191,19 +184,13 @@ print_func : PRINT LPAREN print_args RPAREN {
 	;
 
 print_args : print_arg { 
-		char* str = malloc(strlen($1) + 20);
-		strcpy(str, identationLevel);
-		strcat(str, "printf(");
-		strcat(str, $1);
-		strcat(str, ");\n");
+		char* str = malloc(strlen($1) + 15);
+		sprintf(str, "printf(%s);\n", $1);
 		$$ = str;
  	}
 	| print_args COMMA print_arg {
-		char* str = malloc(strlen($3) + 20);
-		strcpy(str, identationLevel);
-		strcat(str, "printf(");
-		strcat(str, $3);
-		strcat(str, ");\n");
+		char* str = malloc(strlen($3) + 15);
+		sprintf(str, "printf(%s);\n", $3);
 		strcat($1, str);
 		$$ = $1;
 	}
@@ -228,7 +215,7 @@ print_arg : STRING {
 		symbol_t *sym = getSymbol(active_symbol_table, $1);
 		if (sym == NULL) {
 			fprintf(stderr, "Warning: Symbol '%s' at line %d is used but not defined previously\n", $1, yylineno);
-			sym = createSymbol(STRING_ARG, $1, NULL);
+			sym = createSymbol(STRING_ARG, $1);
 		}
 		$$ = processSymbolForPrint(*sym);
 	}
@@ -320,7 +307,7 @@ int main(int argc, char *argv[]) {
 			break;
 		default: printf("ERROR: Demasiados argumentos.\nSintaxis: %s [fichero_entrada]\n\n", argv[0]);
 	}
-
+	deleteSymbolTable(active_symbol_table);
 	return 0;
 }
 void yyerror (char const *message) { fprintf (stderr, "%s\n", message);}

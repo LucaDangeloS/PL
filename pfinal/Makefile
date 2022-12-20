@@ -3,7 +3,7 @@ LIB = lfl
 UTILS = utils
 SYMBOLS = symbols
 EXAMPLES_FOLDER = examples/
-PRUEBA = $(EXAMPLES_FOLDER)symbols.txt
+PRUEBA = $(EXAMPLES_FOLDER)io2.txt
 
 all: compile run clean2
 
