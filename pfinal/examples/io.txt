@@ -1,0 +1,5 @@
+PRINT ("test string")
+PRINT (9)
+PRINT (9.0)
+PRINT (TRUE)
+PRINT (FALSE, 1, 2, 3, 4)

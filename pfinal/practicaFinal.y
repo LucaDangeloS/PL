@@ -1,24 +1,46 @@
 %{
 #include <stdio.h>
 #include <string.h>
-#define ERROR_HEADER "Error:"
+#include <stdarg.h>
+#include "utils.h"
+#define ERROR_HEADER "Error: "
+#define WARNING_HEADER "Warning: "
 
 extern int yylineno;
 extern int yylex();
 void yyerror (char const *);
+
 %}
+
+%code requires {
+	typedef enum { STRING_ARG, CHAR_ARG, INT_ARG, FLOAT_ARG, BOOL_ARG } ARG_T;
+	typedef struct {
+		ARG_T arg_type;
+		union {
+			char* valStr;
+			int valInt;
+			float valFloat;
+			char valChar;
+			int valBool;
+		} arg_val;
+		char* arg_name;
+	} symbol_t;
+}
 
 %define parse.error verbose
 %union {
 	char* valStr;
-	char valChar;
 	int valInt;
 	float valFloat;
+	char valChar;
+	int valBool;
+	symbol_t valSymbol;
+	ARG_T arg_type;
 }
 
 
 /* variables and assignation */
-%token <valStr> VAR
+%token <valSymbol> SYMBOL
 %token <valStr> ASSIGN 
 
 /* basic flux control */
@@ -30,18 +52,18 @@ void yyerror (char const *);
 %token <valStr> FROM TO END_FOR
 
 /* functions */
-%token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE  END_FUNCTION 
+%token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE END_FUNCTION 
 
 /* data types definitions */
-%token <valStr> INT_T REAL_T STRING_T BOOL_T
+%token <valStr> INT_T REAL_T STRING_T LOGIC_T
 %token <valStr> REGISTER_T END_REGISTER_T
 
 /* data types */
 %token <valInt> INT
 %token <valFloat> REAL
 %token <valStr> STRING
-%token <valStr> COLON
 %token <valChar> CHAR
+%token <valBool> LOGIC
 
 /* basic math */
 %token <valStr> PLUS MINUS MULT DIV MOD POW
@@ -52,57 +74,142 @@ void yyerror (char const *);
 /* basic I/O */
 %token <valStr> PRINT READ
 
+/* misc */
+%token <valStr> COMMENT WORD COMMA COLON LPAREN RPAREN
 
+%type <valStr> print_arg
 
+%type <valSymbol> symbol_def func_call built_ins base_type_symbol assignment
+%type <arg_type> base_type
 
 %start S
 
 %%
-S : F S
-	| F
+S : COMMENT
+	| S COMMENT
+	| base_term
+	| S base_term
+	;
 ;
 
-F : START       	{printf("START(START)\n");}
-	| WHILE         {printf("WHILE(WHILE)\n");}
-	| DO            {printf("DO(DO)\n");}
-	| END_WHILE     {printf("END_WHILE(END_WHILE)\n");}
-	| IF            {printf("IF(IF)\n");}
-	| THEN          {printf("THEN(THEN)\n");}
-	| ELSE          {printf("ELSE(ELSE)\n");}
-	| END_IF        {printf("END_IF(END_IF)\n");}
-	| FROM          {printf("FROM(FROM)\n");}
-	| TO            {printf("TO(TO)\n");}
-	| END_FOR       {printf("END_FOR(END_FOR)\n");}
-	| RETURN        {printf("RETURN(RETURN)\n");}
-	| PROCEDURE     {printf("PROCEDURE(PROCEDURE)\n");}
-	| FUNCTION      {printf("FUNCTION(FUNCTION)\n");}
-	| END_PROCEDURE {printf("END_PROCEDURE(END_PROCEDURE)\n");}
-	| END_FUNCTION  {printf("END_FUNCTION(END_FUNCTION)\n");}
-	| INT_T         {printf("INT_T(INT)\n");}
-	| REAL_T        {printf("REAL_T(REAL)\n");}
-	| STRING_T      {printf("STRING_T(STRING)\n");}
-	| BOOL_T        {printf("BOOL_T(BOOL)\n");}
-	| REGISTER_T    {printf("REGISTER_T(REGISTER)\n");}
-	| END_REGISTER_T {printf("END_REGISTER_T(END_REGISTER)\n");}
-	| PRINT         {printf("PRINT(PRINT)\n");}
-	| READ          {printf("READ(READ)\n");}
-	| VAR           {printf("VAR(%s)\n",$1);}
-	| ASSIGN        {printf("ASSIGN(<-)\n");}
-	| PLUS          {printf("PLUS(*)\n");}
-	| MINUS         {printf("MINUS(-)\n");}
-	| MULT          {printf("MULT(*)\n");}
-	| DIV           {printf("DIV(/)\n");}
-	| MOD           {printf("MOD(mod)\n");}
-	| POW           {printf("POW(^)\n");}
-	| EQ            {printf("EQ(=)\n");}
-	| NEQ           {printf("NEQ(<>)\n");}
-	| INT           {printf("INT(%d)\n",$1);}
-	| REAL          {printf("REAL(%f)\n",$1);}
-	| STRING        {printf("STRING(%s)\n",$1);}
-	| COLON         {printf("COLON(\")\n");}
-	| CHAR          {printf("CHAR(%c)\n", $1);}
-	| PRINT			{printf("PRINT(PRINT)\n");}
+base_term : atomic
+	| assignment
 	;
+
+atomic : func_call
+	;
+
+// Symbols and assignments
+assignment : SYMBOL ASSIGN base_type_symbol {
+		if ($1.arg_type != $3.arg_type) {
+			char* err = (char*) malloc(100);
+			sprintf(err, "Type mismatch: %s is of type %s, but %s is of type %s", 
+				$1.arg_name, argTypeToString($1.arg_type), $3.arg_name, argTypeToString($3.arg_type));
+			yyerror(err);
+		}
+		$1.arg_val = $3.arg_val;
+		$$ = $1;
+	}
+	| SYMBOL ASSIGN SYMBOL {
+		if ($1.arg_type != $3.arg_type) {
+			char* err = (char*) malloc(100);
+			sprintf(err, "Type mismatch: %s is of type %s, but %s is of type %s", 
+				$1.arg_name, argTypeToString($1.arg_type), $3.arg_name, argTypeToString($3.arg_type));
+			yyerror(err);
+		}
+		$1.arg_val = $3.arg_val;
+		$$ = $1;
+	}
+	;
+
+base_type_symbol : STRING {
+		$$.arg_type = STRING_ARG;
+		$$.arg_val.valStr = $1;
+	}
+	| INT {
+		$$.arg_type = INT_ARG;
+		$$.arg_val.valInt = $1;
+	}
+	| REAL {
+		$$.arg_type = FLOAT_ARG;
+		$$.arg_val.valFloat = $1;
+	}
+	| CHAR {
+		$$.arg_type = CHAR_ARG;
+		$$.arg_val.valChar = $1;
+	}
+	| LOGIC {
+		$$.arg_type = BOOL_ARG;
+		$$.arg_val.valBool = $1;
+	}
+	;
+
+symbol_def : SYMBOL COLON base_type {
+		$$.arg_name = $1;
+		$$.arg_type = $3;
+	}
+	;
+// ----------------------------------
+// Function calls
+func_call : built_ins
+	| SYMBOL func_call_params
+	;
+
+built_ins : PRINT LPAREN print_args RPAREN 
+	| READ SYMBOL 
+	;
+
+print_args : print_arg { printf("%s\n", $1); }
+	| print_args COMMA print_arg { printf("%s\n", $3); }
+	;
+
+print_arg : STRING { $$ = $1; }
+	| INT 	{ $$ = intToString($1); }
+	| REAL	{ $$ = floatToString($1); }
+	| CHAR	{ $$ = charToString($1); }
+	| LOGIC	{ $$ = boolToString($1); }
+	| SYMBOL {
+		switch($1.arg_type) {
+			case STRING_ARG: $$ = $1.arg_val.valStr; break;
+			case INT_ARG: $$ = intToString($1.arg_val.valInt); break;
+			case FLOAT_ARG: $$ = floatToString($1.arg_val.valFloat); break;
+			case CHAR_ARG: $$ = charToString($1.arg_val.valChar); break;
+			case BOOL_ARG: $$ = boolToString($1.arg_val.valBool); break;
+		}
+	}
+	;
+
+func_call_params : LPAREN RPAREN
+	| LPAREN args RPAREN
+	;
+
+args : arg
+	| arg COMMA args
+	;
+
+arg : base_type 
+	| SYMBOL
+	;
+// ----------------------------------
+
+base_type : STRING {
+		$$ = STRING_ARG;
+	}
+	| INT {
+		$$ = INT_ARG;
+	}
+	| REAL {
+		$$ = FLOAT_ARG;
+	}
+	| CHAR {
+		$$ = CHAR_ARG;
+	}
+	| LOGIC {
+		$$ = BOOL_ARG;
+	}
+	;
+
+
 
 
 
