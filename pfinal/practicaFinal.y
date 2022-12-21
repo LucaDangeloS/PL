@@ -80,12 +80,14 @@ S : S1 {
 		char* finalStr;
 		char* mainSegment = malloc(strlen($1) + 100);
 		char* headers = printHeaders();
-	
-		sprintf(mainSegment, "%s\n%s", initMainSegment(), $1);
+		char returnSt[18];
+		sprintf(returnSt, "\n%sreturn 0;\n", TAB);	
+
+		sprintf(mainSegment, "%s%s", initMainSegment(), $1);
 		mainSegment = str_replace(mainSegment, "\n", TAB);
 		finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen(mainSegment) + 100);
 		sprintf(finalStr , "%s%s\n%s", headers, methodSignatures, mainSegment);
-		strcat(finalStr , "return 0;\n");
+		strcat(finalStr , returnSt);
 		strcat(finalStr , "}\n\0");
 		printf("%s", finalStr);
 		free($1);
@@ -122,20 +124,26 @@ base_term : procedure_call {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + strlen($6) + checkOcurrences($6, '\n') + 100);
 		$4 = str_replace($4, "\n", TAB);
 		$6 = str_replace($6, "\n", TAB);
-		sprintf(str, "if (%s) {\n%s\n} else {\n%s\n}\n", $2, $4, $6);
+		sprintf(str, "\nif (%s) {%s\n} else {%s\n}", $2, $4, $6);
 		$$ = str;
 	}
 	| IF wrapped_conditional THEN S1 END_IF {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
 		// prepend \n to $4
 		$4 = str_replace($4, "\n", TAB);
-		sprintf(str, "if (%s) {%s\n}\n", $2, $4);
+		sprintf(str, "\nif (%s) {%s\n}", $2, $4);
 		$$ = str;
 	}
 	| WHILE wrapped_conditional DO S1 END_WHILE {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
 		$4 = str_replace($4, "\n", TAB);
-		sprintf(str, "while (%s) {\n%s\n}\n", $2, $4);
+		sprintf(str, "\nwhile (%s) {%s\n}", $2, $4);
+		$$ = str;
+	}
+	| DO S1 WHILE wrapped_conditional END_WHILE {
+		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($2, '\n') + 100);
+		$2 = str_replace($2, "\n", TAB);
+		sprintf(str, "\ndo {%s\n} while (%s);", $2, $4);
 		$$ = str;
 	}
 	;
@@ -223,7 +231,7 @@ symbol_definition : SYMBOL COLON base_type {
 		} else {
 			addSymbol(active_symbol_table, sym);
 		}
-		sprintf(str, "%s %s;\n", mapArgTypeToString($3), $1);
+		sprintf(str, "\n%s %s;", mapArgTypeToString($3), $1);
 		$$ = str;
 	}
 	;
@@ -243,7 +251,7 @@ assignation : symbol ASSIGN STRING {
 			return 1;
 		}
 		char* str = malloc(strlen($1) + strlen($3) + 20);
-		snprintf(str, strlen($1) + strlen($3) + 20, "strcpy(%s, \"%s\");\n", $1, $3);
+		snprintf(str, strlen($1) + strlen($3) + 20, "\nstrcpy(%s, \"%s\");", $1, $3);
 		$$ = str;
 	}
 	| symbol ASSIGN LOGIC {
@@ -261,7 +269,7 @@ assignation : symbol ASSIGN STRING {
 			return 1;
 		}
 		char* str = malloc(strlen($1) + sizeof($3) + 20);
-		snprintf(str, strlen($1) + sizeof($3) + 20, "%s = %d;\n", $1, $3);
+		snprintf(str, strlen($1) + sizeof($3) + 20, "\n%s = %d;", $1, $3);
 		$$ = str;
 	}
 	| symbol ASSIGN atomic {
@@ -274,7 +282,7 @@ assignation : symbol ASSIGN STRING {
 		}
 		// Checking for errors here would be more difficult due to the lack of type information
 		char* str = malloc(strlen($1) + strlen($3) + 10);
-		snprintf(str, strlen($1) + strlen($3) + 10, "%s = %s;\n", $1, $3);
+		snprintf(str, strlen($1) + strlen($3) + 10, "\n%s = %s;", $1, $3);
 		$$ = str;
 	}
 	;
@@ -328,7 +336,7 @@ read_func :	READ LPAREN SYMBOL RPAREN {
 			sym = createSymbol(STRING_ARG, $3, yylineno);
 		}
 		char* str = malloc(strlen($3) + 20);
-		sprintf(str, "scanf(%s);\n", processSymbolForPrint(*sym), $3);
+		sprintf(str, "\nscanf(%s);", processSymbolForPrint(*sym), $3);
 		$$ = str;
 	}
 	;
@@ -340,12 +348,12 @@ print_func : PRINT LPAREN print_args RPAREN {
 
 print_args : print_arg { 
 		char* str = malloc(strlen($1) + 15);
-		sprintf(str, "printf(%s);\n", $1);
+		sprintf(str, "\nprintf(%s);", $1);
 		$$ = str;
  	}
 	| print_args COMMA print_arg {
 		char* str = malloc(strlen($3) + 15);
-		sprintf(str, "printf(%s);\n", $3);
+		sprintf(str, "\nprintf(%s);", $3);
 		strcat($1, str);
 		$$ = $1;
 	}
