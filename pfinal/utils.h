@@ -7,6 +7,7 @@ char* charToString(char c, int includeQuotes);
 char* argTypeToString(ARG_T type);
 char* mapArgTypeToString(ARG_T type);
 char* mapStringToArgType(char* str);
+char** parseAssignation(char* str);
 
 char* printHeaders();
 char* initMainSegment();

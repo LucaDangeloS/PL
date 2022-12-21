@@ -201,3 +201,18 @@ int checkOcurrences(char *s,char c) {
 		checkOcurrences(s, c);
 	}
 }
+
+char** parseAssignation(char* str) {
+    // Parse the assignation from format i<- x to create a list of tokens
+    // [0] = i
+    // [1] = x
+    char** tokens = malloc(sizeof(char*)*2);
+    char* token = strtok(str, "<-");
+    int i = 0;
+    while (token != NULL) {
+        tokens[i] = token;
+        token = strtok(NULL, " = ");
+        i++;
+    }
+    return tokens;
+}

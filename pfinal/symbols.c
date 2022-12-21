@@ -15,6 +15,16 @@ symbol_table_t* createSymbolTable() {
     return table;
 }
 
+symbol_table_t* copySymbolTable(symbol_table_t* table) {
+    symbol_table_t* new_table = createSymbolTable();
+    symbol_table_t* current = table;
+    while (current != NULL) {
+        addSymbol(new_table, current->symbol);
+        current = current->next;
+    }
+    return new_table;
+}
+
 symbol_t* createSymbol(ARG_T type, char* name, int line) {
     symbol_t* symbol = malloc(sizeof(symbol_t));
     symbol->arg_type = type;

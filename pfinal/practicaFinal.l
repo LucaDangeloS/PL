@@ -2,7 +2,7 @@
 #include "symbols.h"
 #include "practicaFinal.tab.h"
 
-# define YYDEBUG 0
+# define YYDEBUG 1
 
 #define debug(rule, text, line) \
   { \

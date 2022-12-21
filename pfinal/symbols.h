@@ -19,6 +19,7 @@ typedef struct symbol_table {
 } symbol_table_t;
 
 symbol_table_t* createSymbolTable();
+symbol_table_t* copySymbolTable(symbol_table_t* table);
 symbol_t* createSymbol(ARG_T type, char* name, int line);
 symbol_table_t* getNext(symbol_table_t* table);
 void addSymbol(symbol_table_t* table, symbol_t* symbol);

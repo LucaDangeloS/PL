@@ -147,10 +147,31 @@ base_term : procedure_call {
 		sprintf(str, "\ndo {%s\n} while (%s);", $2, $4);
 		$$ = str;
 	}
-	| FROM assignation TO numeric_expression DO S1 END_FOR {
-		char* str = malloc(strlen($2) + strlen($4) + strlen($6) + checkOcurrences($6, '\n') + 100);
-		$6 = str_replace($6, "\n", TAB);
-		sprintf(str, "for (%s; %s < %s; %s) {\n%s\n}\n", $2, $2, $4, $6);
+	| FROM assignation TO numeric_expression DO {
+		// Remove line breaks
+		$2 = str_replace($2, "\n", "");
+		$4 = str_replace($4, "\n", "");
+		
+		// Parse assignation to build the for loop and look up the variable name
+		char** tokenizedAssignation = parseAssignation($2);
+		char* varName = tokenizedAssignation[0];
+		yylval.valStr = varName;
+		symbol_t* sym = getSymbol(active_symbol_table, varName);
+		int declaredPreviously = sym != NULL;
+		if (!declaredPreviously) {
+			sym = createSymbol(INT_ARG, varName, yylineno);
+			addSymbol(active_symbol_table, sym);
+			//append data type to variable assignation
+			char* newAssignation = malloc(strlen($2) + 10);
+			sprintf(newAssignation, "%s %s = %d", mapArgTypeToString(INT_ARG), varName, tokenizedAssignation[1]);
+			$2 = newAssignation;
+		}
+	} S1 END_FOR {
+		char* str = malloc(strlen($2) + strlen($4) + strlen($7) + checkOcurrences($7, '\n') + 100);
+		
+		$7 = str_replace($7, "\n", TAB);
+		
+		sprintf(str, "\nfor (%s %s < %s %s) {%s\n}", $2, yylval.valStr, $4, $2, $7);
 		$$ = str;
 	}
 	;
