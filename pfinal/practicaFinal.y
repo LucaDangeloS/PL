@@ -127,6 +127,7 @@ base_term : procedure_call {
 	}
 	| IF wrapped_conditional THEN S1 END_IF {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
+		// prepend \n to $4
 		$4 = str_replace($4, "\n", TAB);
 		sprintf(str, "if (%s) {%s\n}\n", $2, $4);
 		$$ = str;
