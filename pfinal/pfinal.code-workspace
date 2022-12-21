@@ -26,7 +26,8 @@
 			"list": "c",
 			"type_traits": "c",
 			"variant": "c",
-			"algorithm": "c"
+			"algorithm": "c",
+			"stdlib.h": "c"
 		}
 	}
 }

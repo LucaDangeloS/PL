@@ -13,21 +13,17 @@ void yyerror (char const *);
  
 char* initMainSegment();
 char* methodSignatures;
-char* identationLevel;
+
 symbol_table_t* active_symbol_table;
 %}
 
-/* %code requires {
-	#include "utils.h"
-} */
-
-%define parse.error verbose
 %union {
 	char* valStr;
 	int valInt;
 	float valFloat;
 	char valChar;
 	int valBool;
+	symbol_t* valSymbol;
 }
 
 
@@ -70,18 +66,21 @@ symbol_table_t* active_symbol_table;
 
 %type <valInt> base_type
 %type <valStr> print_args print_arg assignation read_func function_call procedure_call
-%type <valStr> base_term S1 atomic func_call_params print_func symbol_define value_print
-%type <valStr> if_then conditional else_end_if symbol
+%type <valStr> base_term S1 atomic func_call_params print_func symbol_definition
+%type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional
 
 %start S
-
+%nonassoc LT LTEQ GT GTEQ EQ NEQ
+%left PLUS MINUS
+%left MULT DIV MOD POW
+%right NOT
 %%
 
 S : S1 {
 		char* finalStr;
 		char* mainSegment = malloc(strlen($1) + 100);
 		char* headers = printHeaders();
-
+	
 		sprintf(mainSegment, "%s\n%s", initMainSegment(), $1);
 		mainSegment = str_replace(mainSegment, "\n", TAB);
 		finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen(mainSegment) + 100);
@@ -116,59 +115,121 @@ base_term : procedure_call {
 	| assignation {
 		$$ = $1;
 	}
-	| symbol_define {
+	| symbol_definition {
 		$$ = $1;
 	}
-	| if_then else_end_if {
-		char* str = malloc(strlen($1) + checkOcurrences($1, '\n') + strlen($2) + checkOcurrences($2, '\n') + 1);
-		$1 = str_replace($1, "\n", TAB);
-		$2 = str_replace($2, "\n", TAB);
-		sprintf(str, "%s}%s\n", $1, $2);
+	| IF wrapped_conditional THEN S1 ELSE S1 END_IF {
+		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + strlen($6) + checkOcurrences($6, '\n') + 100);
+		$4 = str_replace($4, "\n", TAB);
+		$6 = str_replace($6, "\n", TAB);
+		sprintf(str, "if (%s) {\n%s\n} else {\n%s\n}\n", $2, $4, $6);
+		$$ = str;
+	}
+	| IF wrapped_conditional THEN S1 END_IF {
+		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
+		$4 = str_replace($4, "\n", TAB);
+		sprintf(str, "if (%s) {\n%s\n}\n", $2, $4);
 		$$ = str;
 	}
 	;
 
-atomic : LPAREN atomic RPAREN {
-		char* str = malloc(strlen($2) + 3);
-		sprintf(str, "(%s)", $2);
-		$$ = str;
+wrapped_conditional : LPAREN conditional RPAREN {
+		$$ = $2;
 	}
-	| SYMBOL {
+	;
+
+atomic : CHAR {
+		$$ = charToString($1, 0);
+	}
+	| function_call {
 		$$ = $1;
 	}
-	| INT {
+	| numeric_expression {
+		char* str = malloc(strlen($1) + 1);
+		sprintf(str, "%s", $1);
+		$$ = str;
+	} 
+	;
+
+numeric_atomic : INT {
 		$$ = intToString($1, 0);
 	}
 	| REAL {
 		$$ = floatToString($1, 0);
 	}
-	| STRING {
-		$$ = $1;
-	}
-	| CHAR {
-		$$ = charToString($1, 0);
-	}
-	| LOGIC {
-		$$ = intToString($1, 0);
-	}
-	| function_call {
+	| symbol {
 		$$ = $1;
 	}
 	;
 
+
+numeric_expression: numeric_atomic {
+		$$ = $1;
+	}
+	| LPAREN numeric_expression RPAREN {
+		char* str = malloc(strlen($2) + 3);
+		sprintf(str, "(%s)", $2);
+		$$ = str;
+	}
+	| numeric_expression PLUS numeric_expression {
+		char* str = malloc(strlen($1) + strlen($3) + 4);
+		sprintf(str, "%s + %s", $1, $3);
+		$$ = str;
+	}
+	| numeric_expression MINUS numeric_expression {
+		char* str = malloc(strlen($1) + strlen($3) + 4);
+		sprintf(str, "%s - %s", $1, $3);
+		$$ = str;
+	}
+	| numeric_expression MULT numeric_expression {
+		char* str = malloc(strlen($1) + strlen($3) + 4);
+		sprintf(str, "%s * %s", $1, $3);
+		$$ = str;
+	}
+	| numeric_expression DIV numeric_expression {
+		char* str = malloc(strlen($1) + strlen($3) + 4);
+		sprintf(str, "%s / %s", $1, $3);
+		$$ = str;
+	}
+	| numeric_expression POW numeric_expression {
+		char* str = malloc(strlen($1) + strlen($3) + 10);
+		sprintf(str, "pow(%s, %s);", $1, $3);
+		$$ = str;
+	}
+	| numeric_expression MOD numeric_expression {
+		char* str = malloc(strlen($1) + strlen($3) + 10);
+		sprintf(str, "fmod(%s, %s);", $1, $3);
+		$$ = str;
+	}
+	;
+
+
 // Symbols and assignations
-symbol_define : SYMBOL COLON base_type {
+symbol_definition : SYMBOL COLON base_type {
 		char* str = malloc(strlen($1) + 15);
+		symbol_t* sym = createSymbol($3, $1, yylineno);
+		symbol_t* sym2 = getSymbol(active_symbol_table, $1);
+		if (sym2 != NULL) {
+			char err[100];
+			sprintf(err, "WARNING: Symbol '%s' in line %d has already been declared previously in line %d", $1, yylineno, sym2->line);
+			yyerror(err);
+		} else {
+			addSymbol(active_symbol_table, sym);
+		}
 		sprintf(str, "%s %s;\n", mapArgTypeToString($3), $1);
-		symbol_t* sym = createSymbol($3, $1);
-		addSymbol(active_symbol_table, sym);
 		$$ = str;
 	}
 	;
 
 assignation : symbol ASSIGN STRING {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		if (sym != NULL && sym->arg_type != STRING_ARG) {
+		if (sym == NULL) {
+			char err[100];
+			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been delclared before", yylineno, $1);
+			yyerror(err);
+			return 1;
+		}
+		if (sym->arg_type != STRING_ARG) {
 			char err[100];
 			sprintf(err, "ERROR: Cannot assign string to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
 			yyerror(err);
@@ -180,7 +241,13 @@ assignation : symbol ASSIGN STRING {
 	}
 	| symbol ASSIGN LOGIC {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		if (sym != NULL && sym->arg_type != LOGIC_ARG) {
+		if (sym == NULL) {
+			char err[100];
+			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been delclared before", yylineno, $1);
+			yyerror(err);
+			return 1;
+		}
+		if (sym->arg_type != LOGIC_ARG) {
 			char err[100];
 			sprintf(err, "ERROR: Cannot assign bool to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
 			yyerror(err);
@@ -190,7 +257,14 @@ assignation : symbol ASSIGN STRING {
 		snprintf(str, strlen($1) + sizeof($3) + 20, "%s = %d;\n", $1, $3);
 		$$ = str;
 	}
-	| symbol ASSIGN value_print {
+	| symbol ASSIGN atomic {
+		symbol_t* sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			char err[100];
+			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been delclared before", yylineno, $1);
+			yyerror(err);
+			return 1;
+		}
 		// Checking for errors here would be more difficult due to the lack of type information
 		char* str = malloc(strlen($1) + strlen($3) + 10);
 		snprintf(str, strlen($1) + strlen($3) + 10, "%s = %s;\n", $1, $3);
@@ -198,24 +272,13 @@ assignation : symbol ASSIGN STRING {
 	}
 	;
 
-value_print : INT 	{
-		$$ = intToString($1, 0);
-	}
-	| REAL	{
-		$$ = floatToString($1, 0);
-	}
-	| CHAR	{
-		$$ = charToString($1, 0);
-	}
-	| symbol {
-		$$ = $1;
-	}
-	;
 
 symbol : SYMBOL {
 		symbol_t *sym = getSymbol(active_symbol_table, $1);
 		if (sym == NULL) {
-			fprintf(stderr, "Warning: Symbol %s at line %d not defined previously\n", $1, yylineno);
+			fprintf(stderr, "Warning: Symbol '%s' at line %d not defined previously\n", $1, yylineno);
+			sym = createSymbol(STRING_ARG, $1, yylineno);
+			addSymbol(active_symbol_table, sym);
 		}
 		$$ = $1;
 	}
@@ -238,8 +301,7 @@ procedure_call : print_func {
 read_func :	READ LPAREN SYMBOL RPAREN {
 		symbol_t *sym = getSymbol(active_symbol_table, $3);
 		if (sym == NULL) {
-			fprintf(stderr, "Warning: Symbol '%s' at line %d is used but not defined previously\n", $3, yylineno);
-			sym = createSymbol(STRING_ARG, $3);
+			sym = createSymbol(STRING_ARG, $3, yylineno);
 		}
 		char* str = malloc(strlen($3) + 20);
 		sprintf(str, "scanf(%s);\n", processSymbolForPrint(*sym), $3);
@@ -282,11 +344,10 @@ print_arg : STRING {
 	| LOGIC	{
 		$$ = boolToString($1, 1);
 	}
-	| SYMBOL {
+	| symbol {
 		symbol_t *sym = getSymbol(active_symbol_table, $1);
 		if (sym == NULL) {
-			fprintf(stderr, "Warning: Symbol '%s' at line %d is used but not defined previously\n", $1, yylineno);
-			sym = createSymbol(STRING_ARG, $1);
+			sym = createSymbol(STRING_ARG, $1, yylineno);
 		}
 		$$ = processSymbolForPrint(*sym);
 	}
@@ -314,42 +375,42 @@ arg : base_type
 // Control structures
 
 conditional : atomic NEQ atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s != %s", $1, $3);
 		$$ = str;
 	}
 	| atomic EQ atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s == %s", $1, $3);
 		$$ = str;
 	}
 	| atomic GT atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s > %s", $1, $3);
 		$$ = str;
 	}
 	| atomic LT atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s < %s", $1, $3);
 		$$ = str;
 	}
 	| atomic GTEQ atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s >= %s", $1, $3);
 		$$ = str;
 	}
 	| atomic LTEQ atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s <= %s", $1, $3);
 		$$ = str;
 	}
 	| atomic AND atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s && %s", $1, $3);
 		$$ = str;
 	}
 	| atomic OR atomic {
-		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		char* str = malloc(strlen($1) + strlen($3) + 4);
 		sprintf(str, "%s || %s", $1, $3);
 		$$ = str;
 	}
@@ -363,22 +424,6 @@ conditional : atomic NEQ atomic {
 	}
 	;
 
-if_then : IF LPAREN conditional RPAREN THEN S1 {
-		char* str = malloc(strlen($3) + strlen($6) + 20);
-		sprintf(str, "if (%s) {\n%s", $3, $6);
-		$$ = str;
-	}
-	;
-
-else_end_if : ELSE S1 END_IF {
-		char* str = malloc(strlen($2) + 20);
-		sprintf(str, " else {\n%s\n}", $2);
-		$$ = str;
-	}
-	| END_IF {
-		$$ = "\n";
-	}
-	;
 // ----------------------------------
 
 base_type : STRING_T {
@@ -405,15 +450,13 @@ base_type : STRING_T {
 int main(int argc, char *argv[]) {
 	extern FILE *yyin;
 	char* output;
-	methodSignatures = malloc(1024);
-	identationLevel = malloc(64);
-	strcpy(identationLevel, "\t");
+	methodSignatures = malloc(64);
+	strcpy(methodSignatures, "\0");
 	active_symbol_table = createSymbolTable();
 
 	switch (argc) {
 		case 1:
 			yyin=stdin;
-			printHeaders();
 			yyparse();
 			break;
 		case 3:
@@ -425,7 +468,6 @@ int main(int argc, char *argv[]) {
 				printf("ERROR: No se ha podido abrir el fichero.\n");
 			}
 			else {
-				printHeaders();
 				yyparse();
 				fclose(yyin);
 			}

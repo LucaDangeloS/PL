@@ -15,10 +15,11 @@ symbol_table_t* createSymbolTable() {
     return table;
 }
 
-symbol_t* createSymbol(ARG_T type, char* name) {
+symbol_t* createSymbol(ARG_T type, char* name, int line) {
     symbol_t* symbol = malloc(sizeof(symbol_t));
     symbol->arg_type = type;
     symbol->arg_name = name;
+    symbol->line = line;
     return symbol;
 }
 

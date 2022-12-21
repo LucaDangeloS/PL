@@ -1,6 +1,8 @@
 %{
+#include "symbols.h"
 #include "practicaFinal.tab.h"
 %}
+
 
 /* basic definitions */
 digit   [0-9]
@@ -50,7 +52,7 @@ CHAR_T          (?i:CHAR)
 /* data types */
 INT             {digit}+
 REAL            {digit}+\.{digit}+
-STRING          {quote}({word}|{white_space})*{quote}
+STRING          {quote}({word}|{white_space}|{EQ}|{NEQ})*{quote}
 LOGIC           (?i:TRUE)|(?i:FALSE)
 CHARACTER       ({simple_quote}{letter}{simple_quote})|({quote}{letter}{quote})
 

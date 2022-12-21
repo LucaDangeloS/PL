@@ -37,6 +37,7 @@ char* charToString(char c, int includeQuotes) {
     } else {
         sprintf(str, "%c", c);
     }
+    printf("%d\n", strlen(str));
     return str;
 }
 

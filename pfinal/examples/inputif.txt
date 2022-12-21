@@ -14,3 +14,9 @@ IF (bool_var)
 THEN PRINT ("bool_var is TRUE")
 ELSE PRINT ("bool_var is FALSE")
 END_IF
+VAR3 : integer
+VAR3 <- 4
+IF (VAR3 = 4)
+THEN PRINT ("4 plus 4 = 8")
+ELSE PRINT ("4 = 4")
+END_IF
