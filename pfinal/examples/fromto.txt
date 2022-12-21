@@ -1,4 +1,4 @@
-i: integer
+x <- 1
 
 FROM i <- 1 TO 10 DO
     PRINT (i)   

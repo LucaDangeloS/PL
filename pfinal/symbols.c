@@ -34,6 +34,7 @@ symbol_t* createSymbol(ARG_T type, char* name, int line) {
 }
 
 void addSymbol(symbol_table_t* table, symbol_t* symbol) {
+    printf("Adding symbol %s in line %d\n", symbol->arg_name, symbol->line);
     while (getNext(table) != NULL) {
         table = getNext(table);
     }
@@ -51,11 +52,7 @@ symbol_t* getSymbol(symbol_table_t* table, char* name) {
         return NULL;
     }
     while (table->next != NULL) {
-        // printf("Comparing %s\n", table->symbol->arg_name);
-        // printf("with %s\n", name);
-        // printf("Comparing %s and %s\n", table->symbol->arg_name, name);
         if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
-            // printf("Found symbol: %s\n", table->symbol->arg_name);
             return table->symbol;
         }
         table = getNext(table);
@@ -64,6 +61,35 @@ symbol_t* getSymbol(symbol_table_t* table, char* name) {
         return table->symbol;
     }
     return NULL;
+}
+
+void removeSymbol(symbol_table_t* table, char* name) {
+    if (table == NULL) {
+        return;
+    }
+    symbol_table_t* prev = NULL;
+    while (table->next != NULL) {
+        if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
+            if (prev == NULL) {
+                table->symbol = NULL;
+                return;
+            }
+            prev->next = table->next;
+            free(table);
+            return;
+        }
+        prev = table;
+        table = getNext(table);
+    }
+    if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
+        if (prev == NULL) {
+            table->symbol = NULL;
+            return;
+        }
+        prev->next = table->next;
+        free(table);
+        return;
+    }
 }
 
 void deleteSymbolTable(symbol_table_t* table) {

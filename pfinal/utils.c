@@ -203,16 +203,35 @@ int checkOcurrences(char *s,char c) {
 }
 
 char** parseAssignation(char* str) {
-    // Parse the assignation from format i<- x to create a list of tokens
+    // Parse the assignation from format i = x to create a list of tokens
     // [0] = i
     // [1] = x
     char** tokens = malloc(sizeof(char*)*2);
-    char* token = strtok(str, "<-");
+    char* token = strtok(str, "=");
     int i = 0;
     while (token != NULL) {
         tokens[i] = token;
-        token = strtok(NULL, " = ");
+        token = strtok(NULL, "=");
         i++;
     }
     return tokens;
+}
+
+char* trimWhitespace(char *str) {
+  char *end;
+
+  // Trim leading space
+  while(isspace((unsigned char)*str)) str++;
+
+  if(*str == 0)  // All spaces?
+    return str;
+
+  // Trim trailing space
+  end = str + strlen(str) - 1;
+  while(end > str && isspace((unsigned char)*end)) end--;
+
+  // Write new null terminator character
+  end[1] = '\0';
+
+  return str;
 }

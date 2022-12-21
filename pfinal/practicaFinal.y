@@ -15,6 +15,8 @@ char* initMainSegment();
 char* methodSignatures;
 
 symbol_table_t* active_symbol_table;
+int* flag_not_created_vars = 1;
+int* flag_autocreate_vars = 1;
 %}
 
 %union {
@@ -149,31 +151,39 @@ base_term : procedure_call {
 		sprintf(str, "\ndo {%s\n} while (%s);", $2, $4);
 		$$ = str;
 	}
-	| FROM assignation TO numeric_expression DO {
+	| FROM {
+		flag_not_created_vars = 0;
+	} assignation TO numeric_expression DO {
+		flag_not_created_vars = 1;
+
 		// Remove line breaks
-		$2 = str_replace($2, "\n", "");
-		$4 = str_replace($4, "\n", "");
+		$3 = str_replace($3, "\n", "");
+		$5 = str_replace($5, "\n", "");
 		
 		// Parse assignation to build the for loop and look up the variable name
-		char** tokenizedAssignation = parseAssignation($2);
+		char** tokenizedAssignation = parseAssignation($3);
 		char* varName = tokenizedAssignation[0];
 		yylval.valStr = varName;
+		trimWhitespace(varName);
 		symbol_t* sym = getSymbol(active_symbol_table, varName);
-		int declaredPreviously = sym != NULL;
+
+		int declaredPreviously = (sym != NULL);
+
 		if (!declaredPreviously) {
 			sym = createSymbol(INT_ARG, varName, yylineno);
 			addSymbol(active_symbol_table, sym);
-			//append data type to variable assignation
-			char* newAssignation = malloc(strlen($2) + 10);
-			sprintf(newAssignation, "%s %s = %d", mapArgTypeToString(INT_ARG), varName, tokenizedAssignation[1]);
-			$2 = newAssignation;
 		}
+		//append data type to variable assignation
+		char* newAssignation = malloc(strlen($3) + 10);
+		sprintf(newAssignation, "%s %s =%s", declaredPreviously ? "" : \
+			mapArgTypeToString(sym->arg_type), varName, tokenizedAssignation[1]);
+		$3 = newAssignation;
+
 	} S1 END_FOR {
-		char* str = malloc(strlen($2) + strlen($4) + strlen($7) + checkOcurrences($7, '\n') + 100);
-		
-		$7 = str_replace($7, "\n", TAB);
-		
-		sprintf(str, "\nfor (%s %s < %s %s) {%s\n}", $2, yylval.valStr, $4, $2, $7);
+		char* str = malloc(strlen($3) + strlen($5) + strlen($8) + checkOcurrences($8, '\n') + 100);
+		$8 = str_replace($8, "\n", TAB);
+		sprintf(str, "\nfor (%s %s < %s; %s++) {%s\n}", $3, yylval.valStr, $5, yylval.valStr, $8);
+		removeSymbol(active_symbol_table, yylval.valStr);
 		$$ = str;
 	}
 	;
@@ -268,35 +278,37 @@ symbol_definition : SYMBOL COLON base_type {
 
 assignation : symbol ASSIGN STRING {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		if (sym == NULL) {
+		if (sym == NULL && flag_not_created_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been delclared before", yylineno, $1);
 			yyerror(err);
 			return 1;
+
+			if (sym->arg_type != STRING_ARG) {
+				char err[100];
+				sprintf(err, "ERROR: Cannot assign string to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
+				yyerror(err);
+				return 1;
+			}
 		}
-		if (sym->arg_type != STRING_ARG) {
-			char err[100];
-			sprintf(err, "ERROR: Cannot assign string to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
-			yyerror(err);
-			return 1;
-		}
+		
 		char* str = malloc(strlen($1) + strlen($3) + 20);
 		snprintf(str, strlen($1) + strlen($3) + 20, "\nstrcpy(%s, \"%s\");", $1, $3);
 		$$ = str;
 	}
 	| symbol ASSIGN LOGIC {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		if (sym == NULL) {
+		if (sym == NULL && flag_not_created_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been delclared before", yylineno, $1);
 			yyerror(err);
 			return 1;
-		}
-		if (sym->arg_type != LOGIC_ARG) {
-			char err[100];
-			sprintf(err, "ERROR: Cannot assign bool to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
-			yyerror(err);
-			return 1;
+			if (sym->arg_type != LOGIC_ARG) {
+				char err[100];
+				sprintf(err, "ERROR: Cannot assign bool to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
+				yyerror(err);
+				return 1;
+			}
 		}
 		char* str = malloc(strlen($1) + sizeof($3) + 20);
 		snprintf(str, strlen($1) + sizeof($3) + 20, "\n%s = %d;", $1, $3);
@@ -304,7 +316,7 @@ assignation : symbol ASSIGN STRING {
 	}
 	| symbol ASSIGN atomic {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		if (sym == NULL) {
+		if (sym == NULL && flag_not_created_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been delclared before", yylineno, $1);
 			yyerror(err);
@@ -320,7 +332,7 @@ assignation : symbol ASSIGN STRING {
 
 symbol : SYMBOL {
 		symbol_t *sym = getSymbol(active_symbol_table, $1);
-		if (sym == NULL) {
+		if (sym == NULL && flag_not_created_vars) {
 			fprintf(stderr, "Warning: Symbol '%s' at line %d not defined previously\n", $1, yylineno);
 			sym = createSymbol(STRING_ARG, $1, yylineno);
 			addSymbol(active_symbol_table, sym);

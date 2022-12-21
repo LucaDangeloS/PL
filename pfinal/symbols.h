@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 typedef enum { STRING_ARG, CHAR_ARG, INT_ARG, FLOAT_ARG, LOGIC_ARG } ARG_T;
 
@@ -23,6 +24,7 @@ symbol_table_t* copySymbolTable(symbol_table_t* table);
 symbol_t* createSymbol(ARG_T type, char* name, int line);
 symbol_table_t* getNext(symbol_table_t* table);
 void addSymbol(symbol_table_t* table, symbol_t* symbol);
+void removeSymbol(symbol_table_t* table, char* name);
 symbol_t* getSymbol(symbol_table_t* table, char* name);
 void deleteSymbolTable(symbol_table_t* table);
 
