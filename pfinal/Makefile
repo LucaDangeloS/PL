@@ -19,7 +19,8 @@ debug:
 	flex  $(FUENTE).l
 	bison -t --debug --o $(FUENTE).tab.c $(FUENTE).y -yd -Wcounterexamples
 	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(UTILS).c $(SYMBOLS).c -$(LIB) -ly -g
-
+	gdb $(FUENTE)
+	
 run:
 	./$(FUENTE) < $(PRUEBA)
 
