@@ -66,7 +66,7 @@ symbol_table_t* active_symbol_table;
 
 %type <valInt> base_type
 %type <valStr> print_args print_arg assignation read_func function_call procedure_call
-%type <valStr> base_term S1 atomic func_call_params print_func symbol_definition
+%type <valStr> base_term S1 atomic func_call_params print_func symbol_definition numeric_symbol
 %type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional
 
 %start S
@@ -128,7 +128,7 @@ base_term : procedure_call {
 	| IF wrapped_conditional THEN S1 END_IF {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
 		$4 = str_replace($4, "\n", TAB);
-		sprintf(str, "if (%s) {\n%s\n}\n", $2, $4);
+		sprintf(str, "if (%s) {%s\n}\n", $2, $4);
 		$$ = str;
 	}
 	| WHILE wrapped_conditional DO S1 END_WHILE {
@@ -163,7 +163,7 @@ numeric_atomic : INT {
 	| REAL {
 		$$ = floatToString($1, 0);
 	}
-	| symbol {
+	| numeric_symbol {
 		$$ = $1;
 	}
 	;
@@ -285,6 +285,23 @@ symbol : SYMBOL {
 			fprintf(stderr, "Warning: Symbol '%s' at line %d not defined previously\n", $1, yylineno);
 			sym = createSymbol(STRING_ARG, $1, yylineno);
 			addSymbol(active_symbol_table, sym);
+		}
+		$$ = $1;
+	}
+	;
+
+numeric_symbol : SYMBOL {
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			fprintf(stderr, "Warning: Symbol '%s' at line %d not defined previously\n", $1, yylineno);
+			sym = createSymbol(INT_ARG, $1, yylineno);
+			addSymbol(active_symbol_table, sym);
+		}
+		if (sym->arg_type != INT_ARG && sym->arg_type != FLOAT_ARG) {
+			char err[100];
+			sprintf(err, "ERROR: Symbol '%s' at line %d is not a numeric type", $1, yylineno);
+			yyerror(err);
+			return 1;
 		}
 		$$ = $1;
 	}
