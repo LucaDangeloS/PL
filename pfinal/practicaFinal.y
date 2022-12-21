@@ -47,7 +47,7 @@ symbol_table_t* active_symbol_table;
 
 /* data types definitions */
 %token <valStr> INT_T REAL_T STRING_T LOGIC_T CHAR_T
-%token <valStr> REGISTER_T END_REGISTER_T
+%token <valStr> REGISTER_T END_REGISTER_T // Might remove this
 
 /* data types */
 %token <valInt> INT
