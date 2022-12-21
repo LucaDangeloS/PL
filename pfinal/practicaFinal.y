@@ -106,8 +106,9 @@ S1 : COMMENT {
 		$$ = $1;
 	}
 	| S1 base_term {
-		strcat($1, $2);
-		$$ = $1;
+		char* str = malloc(strlen($1) + strlen($2) + 1);
+		sprintf(str, "%s%s", $1, $2);
+		$$ = str;
 	}
 	;
 
