@@ -19,7 +19,14 @@
 			"initializer_list": "c",
 			"symbols.h": "c",
 			"utils.h": "c",
-			"stddef.h": "c"
+			"stddef.h": "c",
+			"*.tcc": "c",
+			"condition_variable": "c",
+			"forward_list": "c",
+			"list": "c",
+			"type_traits": "c",
+			"variant": "c",
+			"algorithm": "c"
 		}
 	}
 }

@@ -5,3 +5,12 @@ IF (VAR1 = 10)
 THEN PRINT ("VAR1 is 10") 
 ELSE PRINT ("VAR1 is not 10")
 END_IF
+bool_var : BOOL
+bool_var <- TRUE
+bool_var <- FALSE
+VAR2 : STRING
+VAR2 <- "asda"
+IF (bool_var)
+THEN PRINT ("bool_var is TRUE")
+ELSE PRINT ("bool_var is FALSE")
+END_IF

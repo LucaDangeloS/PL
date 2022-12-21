@@ -1,3 +1,7 @@
 *.c
 *.h
+!utils.c
+!utils.h
+!symbols.c
+!symbols.h
 practicaFinal
