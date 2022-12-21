@@ -146,6 +146,12 @@ base_term : procedure_call {
 		sprintf(str, "\ndo {%s\n} while (%s);", $2, $4);
 		$$ = str;
 	}
+	| FROM assignation TO numeric_expression DO S1 END_FOR {
+		char* str = malloc(strlen($2) + strlen($4) + strlen($6) + checkOcurrences($6, '\n') + 100);
+		$6 = str_replace($6, "\n", TAB);
+		sprintf(str, "for (%s; %s < %s; %s) {\n%s\n}\n", $2, $2, $4, $6);
+		$$ = str;
+	}
 	;
 
 wrapped_conditional : LPAREN conditional RPAREN {
