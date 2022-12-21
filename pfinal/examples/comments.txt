@@ -1,2 +1,3 @@
-/* this is a comment */
-asjdkja
+VAR1 : INTEGER/* this is a comment at the end */
+VAR1 <- 1
+PRINT(VAR1)

@@ -97,10 +97,12 @@ S : S1 {
 	;
 
 S1 : COMMENT {
-		$$ = "";
+		$$ = $1;
 	}
 	| S1 COMMENT {
-		$$ = $1;
+		char* str = malloc(strlen($1) + strlen($2) + 2);
+		sprintf(str, "%s\n%s", $1, $2);
+		$$ = str;
 	}
 	| base_term {
 		$$ = $1;

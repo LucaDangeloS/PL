@@ -2,7 +2,7 @@
 #include "symbols.h"
 #include "practicaFinal.tab.h"
 
-# define YYDEBUG 1
+# define YYDEBUG 0
 
 #define debug(rule, text, line) \
   { \
@@ -17,6 +17,7 @@ digit   [0-9]
 letter  [a-zA-Z]
 tilde_letter [ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ]
 white_space [ \t]
+sex [\n]
 quote ["]
 simple_quote [']
 colon ":"
@@ -88,7 +89,7 @@ PRINT   (?i:PRINT)
 READ    (?i:READ)
 
 /* misc */
-COMMENT (\/\*)({word}|{white_space})*(\*\/)
+COMMENT (\/\*)({word}|{white_space}|{sex})*(\*\/)
 LPAREN [\(]
 RPAREN [\)]
 COMMA  [,]
@@ -122,7 +123,7 @@ COMMA  [,]
 {ASSIGN}        { debug("ASSIGN",yytext,yylineno);return ASSIGN;}
 {PLUS}          { debug("PLUS",yytext,yylineno);return PLUS;}
 {MINUS}         { debug("MINUS",yytext,yylineno);return MINUS;}
-{COMMENT}       { debug("COMMENT",yytext,yylineno);return COMMENT;}
+{COMMENT}       { debug("COMMENT",yytext,yylineno); yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
 {MULT}          { debug("MULT",yytext,yylineno);return MULT;}
 {DIV}           { debug("DIV",yytext,yylineno);return DIV;}
 {MOD}           { debug("MOD",yytext,yylineno);return MOD;}
