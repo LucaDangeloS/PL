@@ -85,7 +85,7 @@ char* printHeaders() {
 }
 
 char* initMainSegment() {
-    char* main = (char*) malloc(1000);
+    char* main = (char*) malloc(40);
     sprintf(main, 
     "int main(int argc, char *argv[]) {"
     );

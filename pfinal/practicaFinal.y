@@ -79,13 +79,13 @@ symbol_table_t* active_symbol_table;
 
 S : S1 {
 		char* finalStr;
-		char* mainSegment = initMainSegment();
+		char* mainSegment = malloc(strlen($1) + 100);
 		char* headers = printHeaders();
 
-		sprintf($1, "%s\n%s", mainSegment, $1);
-		$1 = str_replace($1, "\n", TAB);
-		finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen($1) + 100);
-		sprintf(finalStr , "%s%s\n%s", headers, methodSignatures, $1);
+		sprintf(mainSegment, "%s\n%s", initMainSegment(), $1);
+		mainSegment = str_replace(mainSegment, "\n", TAB);
+		finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen(mainSegment) + 100);
+		sprintf(finalStr , "%s%s\n%s", headers, methodSignatures, mainSegment);
 		strcat(finalStr , "return 0;\n");
 		strcat(finalStr , "}\n\0");
 		printf("%s", finalStr);
