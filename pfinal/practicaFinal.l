@@ -54,7 +54,7 @@ INT             {digit}+
 REAL            {digit}+\.{digit}+
 STRING          {quote}({word}|{white_space}|{EQ}|{NEQ})*{quote}
 LOGIC           (?i:TRUE)|(?i:FALSE)
-CHARACTER       ({simple_quote}{letter}{simple_quote})|({quote}{letter}{quote})
+CHARACTER       {simple_quote}{letter}{simple_quote}
 
 /* basic math */
 PLUS    "+"
@@ -128,6 +128,7 @@ COMMA  [,]
 {AND}           {return AND;}
 {OR}            {return OR;}
 {NOT}           {return NOT;}
+{CHARACTER}     {yylval.valChar = yytext[1]; return CHARACTER;}
 {LOGIC}         {yylval.valBool = (strcasecmp(yytext, "TRUE") == 0); return LOGIC;}
 {SYMBOL}        {yylval.valStr = strdup(yytext); return SYMBOL;}
 {INT}           {yylval.valInt = atoi(yytext); return INT;}

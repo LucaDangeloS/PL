@@ -131,6 +131,12 @@ base_term : procedure_call {
 		sprintf(str, "if (%s) {\n%s\n}\n", $2, $4);
 		$$ = str;
 	}
+	| WHILE wrapped_conditional DO S1 END_WHILE {
+		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
+		$4 = str_replace($4, "\n", TAB);
+		sprintf(str, "while (%s) {\n%s\n}\n", $2, $4);
+		$$ = str;
+	}
 	;
 
 wrapped_conditional : LPAREN conditional RPAREN {
