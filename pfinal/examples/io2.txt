@@ -1,0 +1,6 @@
+x : integer
+y : integer
+z : integer
+x <- 1
+x <- 2
+y <- 5

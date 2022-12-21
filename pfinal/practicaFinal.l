@@ -9,7 +9,7 @@ tilde_letter [ÁÀáàÉÈéèÍÌíìÓÒóòÚÙúùÑñ]
 white_space [ \t]
 quote ["]
 simple_quote [']
-colon [:]
+colon ":"
 semicolon [;]
 word [0-9a-zA-Z_]*
 
@@ -65,6 +65,13 @@ POW     "^"
 /* basic logic */
 EQ      "="
 NEQ     "<>"
+GT      ">"
+LT      "<"
+GTEQ    ">="
+LTEQ    "<="
+AND    (?i:AND)
+OR     (?i:OR)
+NOT    (?i:NOT)
 
 /* basic I/O */
 PRINT   (?i:PRINT)
@@ -72,7 +79,6 @@ READ    (?i:READ)
 
 /* misc */
 COMMENT (\/\*)({word}|{white_space})*(\*\/)
-WORD   {word}
 LPAREN [\(]
 RPAREN [\)]
 COMMA  [,]
@@ -113,6 +119,13 @@ COMMA  [,]
 {POW}           {return POW;}
 {EQ}            {return EQ;}
 {NEQ}           {return NEQ;}
+{GT}            {return GT;}
+{LT}            {return LT;}
+{GTEQ}          {return GTEQ;}
+{LTEQ}          {return LTEQ;}
+{AND}           {return AND;}
+{OR}            {return OR;}
+{NOT}           {return NOT;}
 {LOGIC}         {yylval.valBool = (strcasecmp(yytext, "TRUE") == 0); return LOGIC;}
 {SYMBOL}        {yylval.valStr = strdup(yytext); return SYMBOL;}
 {INT}           {yylval.valInt = atoi(yytext); return INT;}
@@ -122,10 +135,9 @@ COMMA  [,]
 {LPAREN}        {return LPAREN;}
 {RPAREN}        {return RPAREN;}
 {COMMA}         {return COMMA;}
-{WORD}          {yylval.valStr = strdup(yytext); return WORD;}
 {tilde_letter}  {}
-\n              { yylineno++; }
 EOF             { return 0; }
+\n              { yylineno++; }
 .               {}
 %%
 

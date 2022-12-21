@@ -3,8 +3,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include "utils.h"
-#define YYDEBUG 1
-
+#ifdef YYDEBUG
+  yydebug = 1;
+#endif
 extern int yylineno;
 extern int yylex();
 void yyerror (char const *);
@@ -58,17 +59,18 @@ symbol_table_t* active_symbol_table;
 %token <valStr> PLUS MINUS MULT DIV MOD POW
 
 /* basic logic */
-%token <valStr> EQ NEQ
+%token <valStr> EQ NEQ GT LT GTEQ LTEQ AND OR NOT
 
 /* basic I/O */
 %token <valStr> PRINT READ
 
 /* misc */
-%token <valStr> COMMENT WORD COMMA COLON LPAREN RPAREN
+%token <valStr> COMMENT COMMA COLON LPAREN RPAREN
 
 %type <valInt> base_type
 %type <valStr> print_args print_arg assignation read_func function_call procedure_call
 %type <valStr> base_term S1 atomic func_call_params print_func symbol_define value_print
+%type <valStr> if_then conditional else_end_if
 
 %start S
 
@@ -108,8 +110,7 @@ S1 : COMMENT {
 	}
 	;
 
-base_term : atomic 
-	| procedure_call {
+base_term : procedure_call {
 		$$ = $1;
 	}
 	| assignation {
@@ -118,9 +119,37 @@ base_term : atomic
 	| symbol_define {
 		$$ = $1;
 	}
+	| if_then {
+		$$ = $1;
+	}
 	;
 
-atomic : function_call
+atomic : LPAREN atomic RPAREN {
+		char* str = malloc(strlen($2) + 3);
+		sprintf(str, "(%s)", $2);
+		$$ = str;
+	}
+	| SYMBOL {
+		$$ = $1;
+	}
+	| INT {
+		$$ = intToString($1, 0);
+	}
+	| REAL {
+		$$ = floatToString($1, 0);
+	}
+	| STRING {
+		$$ = $1;
+	}
+	| CHAR {
+		$$ = charToString($1, 0);
+	}
+	| LOGIC {
+		$$ = intToString($1, 0);
+	}
+	| function_call {
+		$$ = $1;
+	}
 	;
 
 // Symbols and assignations
@@ -147,8 +176,8 @@ assignation : SYMBOL ASSIGN STRING {
 		if (sym == NULL) {
 			fprintf(stderr, "Warning: Symbol %s at line %d not defined previously\n", $1, yylineno);
 		}
-		char* str = malloc(strlen($1) + strlen($3) + 1);
-		snprintf(str, strlen($1) + strlen($3) + 1, "%s = %s;\n", $1, $3);
+		char* str = malloc(strlen($1) + strlen($3) + 10);
+		snprintf(str, strlen($1) + strlen($3) + 10, "%s = %s;\n", $1, $3);
 		$$ = str;
 	}
 	;
@@ -164,6 +193,13 @@ value_print : INT 	{
 	}
 	| LOGIC	{
 		$$ = boolToString($1, 0);
+	}
+	| SYMBOL {
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			fprintf(stderr, "Warning: Symbol %s at line %d not defined previously\n", $1, yylineno);
+		}
+		$$ = $1;
 	}
 	;
 
@@ -196,8 +232,10 @@ print_args : print_arg {
 	}
 	;
 
-print_arg : STRING { 
-		$$ = $1;
+print_arg : STRING {
+		char* str = malloc(strlen($1) + 3);
+		sprintf(str, "\"%s\"", $1);
+		$$ = str;
 	}
 	| INT 	{
 		$$ = intToString($1, 1);
@@ -253,6 +291,70 @@ args : arg
 
 arg : base_type 
 	| SYMBOL
+	;
+// ----------------------------------
+// Control structures
+
+conditional : atomic NEQ atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s != %s", $1, $3);
+		$$ = str;
+	}
+	| atomic EQ atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s == %s", $1, $3);
+		$$ = str;
+	}
+	| atomic GT atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s > %s", $1, $3);
+		$$ = str;
+	}
+	| atomic LT atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s < %s", $1, $3);
+		$$ = str;
+	}
+	| atomic GTEQ atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s >= %s", $1, $3);
+		$$ = str;
+	}
+	| atomic LTEQ atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s <= %s", $1, $3);
+		$$ = str;
+	}
+	| atomic AND atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s && %s", $1, $3);
+		$$ = str;
+	}
+	| atomic OR atomic {
+		char* str = malloc(strlen($1) + strlen($3) + strlen($2) + 3);
+		sprintf(str, "%s || %s", $1, $3);
+		$$ = str;
+	}
+	| atomic {
+		$$ = $1;
+	}
+	;
+
+if_then : IF LPAREN conditional RPAREN THEN S1 else_end_if {
+		char* str = malloc(strlen($3) + strlen($6) + strlen($7) + 20);
+		sprintf(str, "if (%s) {\n%s\n} %s", $3, $6, $7);
+		$$ = str;
+	}
+	;
+
+else_end_if : ELSE S1 END_IF {
+		char* str = malloc(strlen($2) + 20);
+		sprintf(str, " else {\n%s\n}\n", $2);
+		$$ = str;
+	}
+	| END_IF {
+		$$ = "\n";
+	}
 	;
 // ----------------------------------
 
