@@ -55,7 +55,7 @@ CHAR_T          (?i:CHAR)
 /* data types */
 INT             {digit}+
 REAL            {digit}+\.{digit}+
-STRING          {quote}({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!")*{quote}
+STRING          {quote}({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!"|":"|".")*{quote}
 LOGIC           (?i:TRUE)|(?i:FALSE)
 CHAR            {simple_quote}{letter}{simple_quote}
 
@@ -132,7 +132,7 @@ COMMA  [,]
 {AND}           { return AND;}
 {OR}            { return OR;}
 {NOT}           { return NOT;}
-{CHAR}          { yylval.valChar = yytext[0]; return CHAR;}
+{CHAR}          { yylval.valChar = yytext[1]; return CHAR;}
 {LOGIC}         { yylval.valBool = (strcasecmp(yytext, "TRUE") == 0); return LOGIC;}
 {SYMBOL}        { yylval.valStr = strdup(yytext); return SYMBOL;}
 {INT}           { yylval.valInt = atoi(yytext); return INT;}

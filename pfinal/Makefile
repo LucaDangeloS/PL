@@ -7,7 +7,7 @@ PRUEBA = $(EXAMPLES_FOLDER)menu.txt
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
 ARGS =isa
 
-test: run clean
+all: run clean
 
 compile:
 	flex $(FUENTE).l
@@ -19,9 +19,10 @@ debug:
 	bison --verbose -d -t --o $(FUENTE).tab.c $(FUENTE).y -yd -Wcounterexamples
 	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(UTILS).c $(SYMBOLS).c -$(LIB) -ly -g
 
-run:compile
+run: compile
 	./$(FUENTE) -$(ARGS) $(PRUEBA)
-run-debug:debug
+
+run-debug: debug
 	./$(FUENTE) -$(ARGS) $(PRUEBA)
 
 run-all:compile

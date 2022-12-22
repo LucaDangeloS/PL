@@ -42,7 +42,6 @@ char* charToString(char c, int includeQuotes) {
     default:
         sprintf(str, "%c", c);
     }
-    printf("%d\n", strlen(str));
     return str;
 }
 

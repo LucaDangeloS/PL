@@ -26,6 +26,6 @@ symbol_table_t* getNext(symbol_table_t* table);
 void addSymbol(symbol_table_t* table, symbol_t* symbol);
 void removeSymbol(symbol_table_t* table, char* name);
 symbol_t* getSymbol(symbol_table_t* table, char* name);
-void deleteSymbolTable(symbol_table_t* table);
+void removeSymbolTable(symbol_table_t* table);
 
 #endif

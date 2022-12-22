@@ -27,7 +27,7 @@ symbol_table_t* copySymbolTable(symbol_table_t* table) {
 }
 
 symbol_t* createSymbol(ARG_T type, char* name, int line) {
-    symbol_t* symbol = malloc(sizeof(symbol_t));
+    symbol_t* symbol = malloc(sizeof(symbol_t) + 30);
     symbol->arg_type = type;
     symbol->arg_name = name;
     symbol->line = line;
@@ -35,8 +35,8 @@ symbol_t* createSymbol(ARG_T type, char* name, int line) {
 }
 
 void addSymbol(symbol_table_t* table, symbol_t* symbol) {
-    while (getNext(table) != NULL) {
-        table = getNext(table);
+    while (table->next != NULL) {
+        table = table->next;
     }
     if (table->symbol == NULL) {
         table->symbol = symbol;
@@ -44,20 +44,21 @@ void addSymbol(symbol_table_t* table, symbol_t* symbol) {
     }
     table->next = malloc(sizeof(symbol_table_t));
     table->next->symbol = symbol;
-    getNext(table)->next = NULL;
+    table->next->next = NULL;
 }
 
 symbol_t* getSymbol(symbol_table_t* table, char* name) {
-    if (table == NULL) {
+    if (table == NULL || table->symbol == NULL) {
         return NULL;
     }
+
     while (table->next != NULL) {
-        if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
+        if (strcmp(table->symbol->arg_name, name) == 0) {
             return table->symbol;
         }
-        table = getNext(table);
+        table = table->next;
     }
-    if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
+    if (strcmp(table->symbol->arg_name, name) == 0) {
         return table->symbol;
     }
     return NULL;
@@ -81,15 +82,15 @@ void removeSymbol(symbol_table_t* table, char* name) {
             lastMatched = curr;
             prev = curr;
         }
-        curr = getNext(curr);
+        curr = curr->next;
     }
 
     // Remove the last matched element
     if (lastMatched != NULL) {
         if (prev == NULL) { // If the element to remove is the first one
-            table = getNext(lastMatched);
+            table = lastMatched->next;
         } else {
-            prev->next = getNext(lastMatched);
+            prev->next = lastMatched->next;
         }
         free(lastMatched->symbol);
         free(lastMatched);
@@ -97,18 +98,13 @@ void removeSymbol(symbol_table_t* table, char* name) {
 }
 
 
-void deleteSymbolTable(symbol_table_t* table) {
+void removeSymbolTable(symbol_table_t* table) {
     symbol_table_t* curr = table;
     symbol_table_t* next;
 
     while (curr != NULL) {
-        next = getNext(curr);
-        free(curr->symbol);
+        next = curr->next;
         free(curr);
         curr = next;
     }
-}
-
-symbol_table_t* getNext(symbol_table_t* table) {
-    return table->next;
 }

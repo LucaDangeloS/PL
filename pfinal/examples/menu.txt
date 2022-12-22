@@ -10,23 +10,24 @@ START
         temp <- current + next
         current <- next
         next <- temp
-    END_FOR
+    END_FROM
   
     RETURN current
 END_FUNCTION
-
 
 INTEGER FUNCTION fibonacciR(n:INTEGER)
 START
     IF (n = 0) THEN
         RETURN 0
-    ELSE IF (n = 1) THEN
-        RETURN 1
-    ELSE
-        RETURN fibonacci(n - 1) + fibonacci(n - 2)
+    ELSE 
+        IF (n = 1) THEN
+            RETURN 1
+        ELSE
+            RETURN fibonacciR(n - 1) + fibonacciR(n - 2)
+        END_IF
     END_IF
+    RETURN 0
 END_FUNCTION
-
 
 INTEGER FUNCTION add(x:INTEGER, y:INTEGER)
 START
@@ -39,19 +40,26 @@ START
     RETURN x MOD y
 END_FUNCTION
 
+INTEGER FUNCTION multiply(x:INTEGER, y:INTEGER)
+START
+    RETURN x * y
+END_FUNCTION
 
 PROCEDURE get_numbers()
 START
-  PRINT("Enter first number:")
-  READ(num1)
-  PRINT("Enter second number:")
-  READ(num2)
+    num1: INTEGER
+    num2: INTEGER
+    PRINT("Enter first number:")
+    READ(num1)
+    PRINT("Enter second number:")
+    READ(num2)
 END_PROCEDURE
 
 num1: INTEGER
 num2: INTEGER
+selection: CHAR
 
-WHILE selection<>'e' DO
+WHILE (selection <> 'e') DO
     PRINT("Menu:")
     PRINT("a. Add two numbers")
     PRINT("m. Get the modulus of two numbers")
