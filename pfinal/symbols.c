@@ -63,6 +63,7 @@ symbol_t* getSymbol(symbol_table_t* table, char* name) {
 }
 
 void removeSymbol(symbol_table_t* table, char* name) {
+    // remove the last symbol found in the table TODO
     if (table == NULL) {
         return;
     }

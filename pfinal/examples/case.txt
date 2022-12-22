@@ -1,5 +1,6 @@
 v: INTEGER
 v <- 1
+
 CASE v:
     1: v <- v + 1
     v <- v + 1

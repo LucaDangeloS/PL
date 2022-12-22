@@ -1,6 +1,8 @@
 %{
 #include "symbols.h"
 #include "practicaFinal.tab.h"
+
+extern int checkOcurrences(char *str, char c);
 %}
 
 /* basic definitions */
@@ -89,61 +91,61 @@ RPAREN [\)]
 COMMA  [,]
 
 %%
-{DO}            { ECHO;return DO;}
-{WHILE}         { ECHO;return WHILE;}
-{END_WHILE}     { ECHO;return END_WHILE;}
-{IF}            { ECHO;return IF;}
-{THEN}          { ECHO;return THEN;}
-{ELSE}          { ECHO;return ELSE;}
-{END_IF}        { ECHO;return END_IF;}
-{FROM}          { ECHO;return FROM;}
-{TO}            { ECHO;return TO;}
-{END_FOR}       { ECHO;return END_FOR;}
-{CASE}          { ECHO;return CASE;}
-{END_CASE}      { ECHO;return END_CASE;}
-{DEFAULT}       { ECHO;return DEFAULT;}
-{RETURN}        { ECHO;return RETURN;}
-{PROCEDURE}     { ECHO;return PROCEDURE;}
-{FUNCTION}      { ECHO;return FUNCTION;}
-{START}         { ECHO;return START;}
-{END_PROCEDURE} { ECHO;return END_PROCEDURE;}
-{END_FUNCTION}  { ECHO;return END_FUNCTION;}
-{INT_T}         { ECHO;return INT_T;}
-{REAL_T}        { ECHO;return REAL_T;}
-{STRING_T}      { ECHO;return STRING_T;}
-{LOGIC_T}       { ECHO;return LOGIC_T;}
-{REGISTER_T}    { ECHO;return REGISTER_T;}
-{END_REGISTER_T} { ECHO;return END_REGISTER_T;}
-{CHAR_T}        { ECHO;return CHAR_T;}
-{PRINT}         { ECHO;return PRINT;}
-{READ}          { ECHO;return READ;}
-{ASSIGN}        { ECHO;return ASSIGN;}
-{PLUS}          { ECHO;return PLUS;}
-{MINUS}         { ECHO;return MINUS;}
-{COMMENT}       { ECHO; yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
-{MULT}          { ECHO;return MULT;}
-{DIV}           { ECHO;return DIV;}
-{MOD}           { ECHO;return MOD;}
-{POW}           { ECHO;return POW;}
-{EQ}            { ECHO;return EQ;}
-{NEQ}           { ECHO;return NEQ;}
-{GT}            { ECHO;return GT;}
-{LT}            { ECHO;return LT;}
-{GTEQ}          { ECHO;return GTEQ;}
-{LTEQ}          { ECHO;return LTEQ;}
-{AND}           { ECHO;return AND;}
-{OR}            { ECHO;return OR;}
-{NOT}           { ECHO;return NOT;}
-{CHAR}          { ECHO;yylval.valChar = yytext[0]; return CHAR;}
-{LOGIC}         { ECHO;yylval.valBool = (strcasecmp(yytext, "TRUE") == 0); return LOGIC;}
-{SYMBOL}        { ECHO;yylval.valStr = strdup(yytext); return SYMBOL;}
-{INT}           { ECHO;yylval.valInt = atoi(yytext); return INT;}
-{REAL}          { ECHO;yylval.valFloat = atof(yytext); return REAL;}
-{STRING}        { ECHO;yytext[strlen(yytext)-1] = '\0'; yylval.valStr = strdup(yytext+1); return STRING;}
-{colon}         { ECHO;return COLON;}
-{LPAREN}        { ECHO;return LPAREN;}
-{RPAREN}        { ECHO;return RPAREN;}
-{COMMA}         { ECHO;return COMMA;}
+{DO}            { return DO;}
+{WHILE}         { return WHILE;}
+{END_WHILE}     { return END_WHILE;}
+{IF}            { return IF;}
+{THEN}          { return THEN;}
+{ELSE}          { return ELSE;}
+{END_IF}        { return END_IF;}
+{FROM}          { return FROM;}
+{TO}            { return TO;}
+{END_FOR}       { return END_FOR;}
+{CASE}          { return CASE;}
+{END_CASE}      { return END_CASE;}
+{DEFAULT}       { return DEFAULT;}
+{RETURN}        { return RETURN;}
+{PROCEDURE}     { return PROCEDURE;}
+{FUNCTION}      { return FUNCTION;}
+{START}         { return START;}
+{END_PROCEDURE} { return END_PROCEDURE;}
+{END_FUNCTION}  { return END_FUNCTION;}
+{INT_T}         { return INT_T;}
+{REAL_T}        { return REAL_T;}
+{STRING_T}      { return STRING_T;}
+{LOGIC_T}       { return LOGIC_T;}
+{REGISTER_T}    { return REGISTER_T;}
+{END_REGISTER_T} { return END_REGISTER_T;}
+{CHAR_T}        { return CHAR_T;}
+{PRINT}         { return PRINT;}
+{READ}          { return READ;}
+{ASSIGN}        { return ASSIGN;}
+{PLUS}          { return PLUS;}
+{MINUS}         { return MINUS;}
+{COMMENT}       {  yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
+{MULT}          { return MULT;}
+{DIV}           { return DIV;}
+{MOD}           { return MOD;}
+{POW}           { return POW;}
+{EQ}            { return EQ;}
+{NEQ}           { return NEQ;}
+{GT}            { return GT;}
+{LT}            { return LT;}
+{GTEQ}          { return GTEQ;}
+{LTEQ}          { return LTEQ;}
+{AND}           { return AND;}
+{OR}            { return OR;}
+{NOT}           { return NOT;}
+{CHAR}          { yylval.valChar = yytext[0]; return CHAR;}
+{LOGIC}         { yylval.valBool = (strcasecmp(yytext, "TRUE") == 0); return LOGIC;}
+{SYMBOL}        { yylval.valStr = strdup(yytext); return SYMBOL;}
+{INT}           { yylval.valInt = atoi(yytext); return INT;}
+{REAL}          { yylval.valFloat = atof(yytext); return REAL;}
+{STRING}        { yytext[strlen(yytext)-1] = '\0'; yylval.valStr = strdup(yytext+1); return STRING;}
+{colon}         { return COLON;}
+{LPAREN}        { return LPAREN;}
+{RPAREN}        { return RPAREN;}
+{COMMA}         { return COMMA;}
 {tilde_letter}  {}
 EOF             { return 0; }
 \n              { yylineno++; }

@@ -71,8 +71,8 @@ int flip_control_auto_create_vars = 0;
 %token <valStr> COMMENT COMMA COLON LPAREN RPAREN
 
 %type <valInt> base_type
-%type <valStr> print_args print_arg assignation read_func function_call procedure_call
-%type <valStr> base_term S1 atomic func_call_params print_func symbol_definition numeric_symbol
+%type <valStr> print_args print_arg assignation read_func function_call procedure_call case_value FUNC_DECLARATIONS
+%type <valStr> base_term S2 atomic func_call_params print_func symbol_definition numeric_symbol S1 arg args
 %type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional switch_value switch_case_body
 
 %start S
@@ -83,29 +83,56 @@ int flip_control_auto_create_vars = 0;
 %%
 
 S : S1 {
-		char* finalStr;
-		char* mainSegment = malloc(strlen($1) + 100);
-		char* headers = printHeaders();
-		char returnSt[18];
-		sprintf(returnSt, "\n%sreturn 0;\n", TAB);	
+	char* mainSegment = malloc(strlen($1) + 100);
+	char* headers = printHeaders();
+	char returnSt[18];
+	sprintf(returnSt, "\n%sreturn 0;\n", TAB);	
 
-		sprintf(mainSegment, "%s%s", initMainSegment(), $1);
-		mainSegment = str_replace(mainSegment, "\n", TAB);
-		finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen(mainSegment) + 100);
-		sprintf(finalStr , "%s%s\n%s", headers, methodSignatures, mainSegment);
-		strcat(finalStr , returnSt);
-		strcat(finalStr , "}\n\0");
-		printf("%s", finalStr);
-		free($1);
-		free(finalStr);
-		free(headers);
+	sprintf(mainSegment, "%s%s", initMainSegment(), $1);
+	mainSegment = str_replace(mainSegment, "\n", TAB);
+	finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen(mainSegment) + 100);
+	sprintf(finalStr , "%s%s\n%s", headers, methodSignatures, mainSegment);
+	strcat(finalStr , returnSt);
+	strcat(finalStr , "}\n\0");
+	printf("%s", finalStr);
+	free($1);
+}
+
+
+S1 : S2 FUNC_DECLARATIONS {
+		char* str = malloc(strlen($1) + strlen($2) + 2);
+		sprintf(str, "%s%s", $1, $2);
+		$$ = str;
+	}
+	| FUNC_DECLARATIONS S2 {
+		char* str = malloc(strlen($1) + strlen($2) + 2);
+		sprintf(str, "%s%s", $1, $2);
+		$$ = str;
+	}
+;
+
+FUNC_DECLARATIONS : PROCEDURE SYMBOL LPAREN RPAREN {
+		$$ = $2;
+	}
+	| PROCEDURE SYMBOL LPAREN args RPAREN {
+		char* str = malloc(strlen($1) + strlen($3) + 2);
+		sprintf(str, "%s,%s", $1, $3);
+		$$ = str;
+	}
+	| FUNCTION SYMBOL LPAREN args RPAREN {
+		$$ = $2;
+	}
+	| FUNCTION SYMBOL LPAREN RPAREN {
+		char* str = malloc(strlen($1) + strlen($3) + 2);
+		sprintf(str, "%s,%s", $1, $3);
+		$$ = str;
 	}
 	;
 
-S1 : COMMENT {
+S2 : COMMENT {
 		$$ = $1;
 	}
-	| S1 COMMENT {
+	| S2 COMMENT {
 		char* str = malloc(strlen($1) + strlen($2) + 2);
 		sprintf(str, "%s\n%s", $1, $2);
 		$$ = str;
@@ -113,7 +140,7 @@ S1 : COMMENT {
 	| base_term {
 		$$ = $1;
 	}
-	| S1 base_term {
+	| S2 base_term {
 		char* str = malloc(strlen($1) + strlen($2) + 1);
 		sprintf(str, "%s%s", $1, $2);
 		$$ = str;
@@ -129,27 +156,27 @@ base_term : procedure_call {
 	| symbol_definition {
 		$$ = $1;
 	}
-	| IF wrapped_conditional THEN S1 ELSE S1 END_IF {
+	| IF wrapped_conditional THEN S2 ELSE S2 END_IF {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + strlen($6) + checkOcurrences($6, '\n') + 100);
 		$4 = str_replace($4, "\n", TAB);
 		$6 = str_replace($6, "\n", TAB);
 		sprintf(str, "\nif (%s) {%s\n} else {%s\n}", $2, $4, $6);
 		$$ = str;
 	}
-	| IF wrapped_conditional THEN S1 END_IF {
+	| IF wrapped_conditional THEN S2 END_IF {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
 		// prepend \n to $4
 		$4 = str_replace($4, "\n", TAB);
 		sprintf(str, "\nif (%s) {%s\n}", $2, $4);
 		$$ = str;
 	}
-	| WHILE wrapped_conditional DO S1 END_WHILE {
+	| WHILE wrapped_conditional DO S2 END_WHILE {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($4, '\n') + 100);
 		$4 = str_replace($4, "\n", TAB);
 		sprintf(str, "\nwhile (%s) {%s\n}", $2, $4);
 		$$ = str;
 	}
-	| DO S1 WHILE wrapped_conditional END_WHILE {
+	| DO S2 WHILE wrapped_conditional END_WHILE {
 		char* str = malloc(strlen($2) + strlen($4) + checkOcurrences($2, '\n') + 100);
 		$2 = str_replace($2, "\n", TAB);
 		sprintf(str, "\ndo {%s\n} while (%s);", $2, $4);
@@ -183,69 +210,71 @@ base_term : procedure_call {
 
 		if (!declaredPreviously) {
 			sym = createSymbol(INT_ARG, varName, yylineno);
-			addSymbol(active_symbol_table, sym);
 		}
+		addSymbol(active_symbol_table, sym);
 		//append data type to variable assignation
 		char* newAssignation = malloc(strlen($3)*2 + 10);
 		sprintf(newAssignation, "%s %s =%s", declaredPreviously ? "" : \
 			mapArgTypeToString(sym->arg_type), varName, tokenizedAssignation[1]);
 		$3 = newAssignation;
 
-	} S1 END_FOR {
+	} S2 END_FOR {
 		char* str = malloc(strlen($3) + strlen($5) + strlen($8) + checkOcurrences($8, '\n') + 100);
 		$8 = str_replace($8, "\n", TAB);
 		sprintf(str, "\nfor (%s %s < %s; %s++) {%s\n}", $3, yylval.valStr, $5, yylval.valStr, $8);
 		removeSymbol(active_symbol_table, yylval.valStr);
 		$$ = str;
 	}
-	|CASE switch_value switch_case_body END_CASE {
+	| CASE switch_value switch_case_body END_CASE {
 		char* str = malloc(strlen($2) + strlen($3) + checkOcurrences($3, '\n') + 100);
 		$3 = str_replace($3, "\n", TAB);
 		sprintf(str, "\nswitch (%s) {%s\n}", $2, $3);
 		$$ = str;
 	}
 	;
+
 switch_value: 
-	INT COLON{
+	INT COLON {
 		$$ = intToString($1, 0);
 	}
-	| CHAR COLON{
+	| CHAR COLON {
 		$$ = charToString($1, 2);
 	}
-	| numeric_symbol COLON{
+	| numeric_symbol COLON {
 		$$ = $1;
 	}
 	;
-/* v: INTEGER
-v <- 1
-CASE v:
-    1: v <- v + 1
-    2: v <- v * 2
-    DEFAULT: v <- 5
-END_CASE */
-/* PRINT(V) */
+
+case_value : 
+	INT COLON {
+		$$ = intToString($1, 0);
+	}
+	| CHAR COLON {
+		$$ = charToString($1, 2);
+	}
+
 switch_case_body: 
-	switch_value S1  {
+	case_value S2  {
 		char* str = malloc(strlen($2) + 25);
 		$2 = str_replace($2, "\n", TAB);
 
 		sprintf(str, "\ncase %s: \n{\n%s%sbreak;\n}", $1, $2,TAB);
 		$$ = str;
   }
-  | switch_value S1 switch_case_body {
+  | case_value S2 switch_case_body {
 		char* str = malloc(strlen($2) + strlen($3) + 25);
 		$2 = str_replace($2, "\n", TAB);
 
 		sprintf(str, "\ncase %s: {%s%sbreak;\n} %s", $1, $2,TAB, $3);
 		$$ = str;
   }
-  | DEFAULT COLON S1 {
+  | DEFAULT COLON S2 {
 		char* str = malloc(strlen($3) + 25);
 		$3 = str_replace($3, "\n", TAB);
 		sprintf(str, "\ndefault: {%s%sbreak;\n}", $3,TAB);
 		$$ = str;
   }
-  |
+
 wrapped_conditional : LPAREN conditional RPAREN {
 		$$ = $2;
 	}
@@ -536,12 +565,26 @@ func_call_params : LPAREN RPAREN
 	| LPAREN args RPAREN
 	;
 
-args : arg
-	| arg COMMA args
+args : arg {
+		$$ = $1;
+	}
+	| arg COMMA args {
+		char* str = malloc(strlen($1) + strlen($3) + 3);
+		sprintf(str, "%s, %s", $1, $3);
+		$$ = str;
+	}
 	;
 
-arg : base_type 
-	| SYMBOL
+arg : base_type SYMBOL {
+		symbol_t *sym = getSymbol(active_symbol_table, $2);
+		char* str = malloc(strlen($1) + strlen($2) + 2);
+		
+		if (sym == NULL) {
+			sym = createSymbol($1, $2, yylineno);
+		}
+		sprintf(str, "%s %s", argTypeToString($1) , processSymbolForPrint(*sym));
+		$$ = str;
+	}
 	;
 // ----------------------------------
 // Control structures

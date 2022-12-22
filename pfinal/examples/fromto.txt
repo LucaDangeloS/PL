@@ -1,5 +1,8 @@
 x <- false
-PRINT (i)
+i : integer
+
 FROM i <- 1 TO 10 DO
     PRINT (i)
 END_FOR
+
+PRINT (i)

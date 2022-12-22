@@ -4,11 +4,11 @@ UTILS = utils
 SYMBOLS = symbols
 EXAMPLES_FOLDER = examples/
 COMPILED_FOLDER = $(EXAMPLES_FOLDER)compiled/
-PRUEBA = $(EXAMPLES_FOLDER)fromto.txt
+PRUEBA = $(EXAMPLES_FOLDER)case.txt
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
 FIRST_ARG = $(strip $(word 2,$(MAKECMDGOALS)))
 OPEN_CODE =true
-all: run clean2
+all: compile run
 
 compile:
 	flex $(FUENTE).l
