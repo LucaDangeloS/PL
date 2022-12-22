@@ -1,5 +1,14 @@
-FUNCTION foo() INT:
-    RETURN 10;
-PROCEDURE bar() DO
-    PRINT "Hello, world!"
-END_PROCEDURE
+integer function foo(xf1:integer)
+start
+    read(xf1)
+    y <- x + 1
+    return xf1
+end_function
+procedure bar(xf2:string)
+start
+    read(xf2)
+    z <- "asdjh"
+    print(xf2)
+end_procedure
+
+PRINT(10)

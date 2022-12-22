@@ -15,6 +15,7 @@ char* initMainSegment();
 char* methodSignatures;
 
 symbol_table_t* active_symbol_table;
+symbol_table_t* global_symbol_table;
 int flag_not_created_vars = 1;
 int stop_on_error = 0;
 int auto_create_vars = 1;
@@ -49,7 +50,6 @@ int flip_control_auto_create_vars = 0;
 
 /* data types definitions */
 %token <valStr> INT_T REAL_T STRING_T LOGIC_T CHAR_T
-%token <valStr> REGISTER_T END_REGISTER_T // Might remove this
 
 /* data types */
 %token <valInt> INT
@@ -71,8 +71,8 @@ int flip_control_auto_create_vars = 0;
 %token <valStr> COMMENT COMMA COLON LPAREN RPAREN
 
 %type <valInt> base_type
-%type <valStr> print_args print_arg assignation read_func function_call procedure_call case_value FUNC_DECLARATIONS
-%type <valStr> base_term S2 atomic func_call_params print_func symbol_definition numeric_symbol S1 arg args
+%type <valStr> print_args print_arg assignation read_func function_call ret_sttm case_value declaration func_def_params def_args
+%type <valStr> base_term S2 atomic func_call_params print_func symbol_definition S1 arg args procedure_call func_declarations
 %type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional switch_value switch_case_body
 
 %start S
@@ -85,6 +85,7 @@ int flip_control_auto_create_vars = 0;
 S : S1 {
 	char* mainSegment = malloc(strlen($1) + 100);
 	char* headers = printHeaders();
+	char* finalStr;
 	char returnSt[18];
 	sprintf(returnSt, "\n%sreturn 0;\n", TAB);	
 
@@ -99,32 +100,65 @@ S : S1 {
 }
 
 
-S1 : S2 FUNC_DECLARATIONS {
+S1 : S2 func_declarations {
 		char* str = malloc(strlen($1) + strlen($2) + 2);
 		sprintf(str, "%s%s", $1, $2);
 		$$ = str;
 	}
-	| FUNC_DECLARATIONS S2 {
+	| func_declarations S2 {
 		char* str = malloc(strlen($1) + strlen($2) + 2);
 		sprintf(str, "%s%s", $1, $2);
 		$$ = str;
+	}
+	| S2 {
+		$$ = $1;
 	}
 ;
 
-FUNC_DECLARATIONS : PROCEDURE SYMBOL LPAREN RPAREN {
-		$$ = $2;
+func_declarations : 
+	declaration {
+		$$ = $1;
 	}
-	| PROCEDURE SYMBOL LPAREN args RPAREN {
-		char* str = malloc(strlen($1) + strlen($3) + 2);
-		sprintf(str, "%s,%s", $1, $3);
+	| func_declarations declaration {
+		char* str = malloc(strlen($1) + strlen($2) + 2);
+		sprintf(str, "%s%s", $1, $2);
 		$$ = str;
 	}
-	| FUNCTION SYMBOL LPAREN args RPAREN {
-		$$ = $2;
+
+declaration : 
+	PROCEDURE SYMBOL {
+		symbol_t* procedure_sym = createSymbol(PROCEDURE_T, $2, yylineno);
+		addSymbol(active_symbol_table, procedure_sym);
+		// active_symbol_table = createSymbolTable();
+	} func_def_params START S2 END_PROCEDURE {
+		char* str = malloc(strlen($2) + strlen($4) + strlen($6) + 10);
+		$4 = str_replace($4, "\n", "");
+		$4 = str_replace($4, ";", "");
+		$6 = str_replace($6, "\n", TAB);
+		sprintf(str, "\nvoid %s%s {%s\n%sreturn;\n}", $2, $4, $6, TAB);
+		// deleteSymbolTable(active_symbol_table);
+		// active_symbol_table = global_symbol_table;
+		$$ = str;
 	}
-	| FUNCTION SYMBOL LPAREN RPAREN {
-		char* str = malloc(strlen($1) + strlen($3) + 2);
-		sprintf(str, "%s,%s", $1, $3);
+	| base_type FUNCTION SYMBOL {
+		symbol_t* procedure_sym = createSymbol($1, $3, yylineno);
+		addSymbol(active_symbol_table, procedure_sym);
+		// active_symbol_table = createSymbolTable();
+	} func_def_params START S2 ret_sttm END_FUNCTION {
+		char* str = malloc(sizeof($1) + strlen($3) + strlen($5) + strlen($7) + strlen($8) + 10);
+		$5 = str_replace($5, "\n", "");
+		$5 = str_replace($5, ";", "");
+		$7 = str_replace($7, "\n", TAB);
+		sprintf(str, "\n%s %s%s {%s%s}", mapArgTypeToString($1), $3, $5, $7, $8);
+		// deleteSymbolTable(active_symbol_table);
+		// active_symbol_table = global_symbol_table;
+		$$ = str;
+	}
+	;
+
+ret_sttm : RETURN atomic {
+		char* str = malloc(strlen($2) + 10);
+		sprintf(str, "%sreturn %s;\n", TAB, $2);
 		$$ = str;
 	}
 	;
@@ -133,7 +167,7 @@ S2 : COMMENT {
 		$$ = $1;
 	}
 	| S2 COMMENT {
-		char* str = malloc(strlen($1) + strlen($2) + 2);
+		char* str = malloc(strlen($1) + strlen($2) + 20);
 		sprintf(str, "%s\n%s", $1, $2);
 		$$ = str;
 	}
@@ -141,13 +175,16 @@ S2 : COMMENT {
 		$$ = $1;
 	}
 	| S2 base_term {
-		char* str = malloc(strlen($1) + strlen($2) + 1);
+		char* str = malloc(strlen($1) + strlen($2) + 10);
 		sprintf(str, "%s%s", $1, $2);
 		$$ = str;
 	}
 	;
 
-base_term : procedure_call {
+base_term : function_call {
+		$$ = $1;
+	}
+	| procedure_call {
 		$$ = $1;
 	}
 	| assignation {
@@ -240,7 +277,7 @@ switch_value:
 	| CHAR COLON {
 		$$ = charToString($1, 2);
 	}
-	| numeric_symbol COLON {
+	| symbol COLON {
 		$$ = $1;
 	}
 	;
@@ -299,7 +336,7 @@ numeric_atomic : INT {
 	| REAL {
 		$$ = floatToString($1, 0);
 	}
-	| numeric_symbol {
+	| symbol {
 		$$ = $1;
 	}
 	;
@@ -399,7 +436,7 @@ assignation : symbol ASSIGN STRING {
 		char* str = malloc(strlen($1) + sizeof($3) + 20);
 		int offset = 0;
 
-		if (sym == NULL && flag_not_created_vars) {
+		if (!auto_create_vars && sym == NULL && flag_not_created_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been declared before", yylineno, $1);
 			yyerror(err);
@@ -433,7 +470,7 @@ assignation : symbol ASSIGN STRING {
 		char* str = malloc(strlen($1) + strlen($3) + 10);
 		int offset = 0;
 
-		if (sym == NULL && flag_not_created_vars) {
+		if (!auto_create_vars && sym == NULL && flag_not_created_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been declared before", yylineno, $1);
 			yyerror(err);
@@ -468,23 +505,6 @@ symbol : SYMBOL {
 	}
 	;
 
-numeric_symbol : SYMBOL {
-		symbol_t *sym = getSymbol(active_symbol_table, $1);
-		if (sym == NULL) {
-			fprintf(stderr, "Warning: Symbol '%s' at line %d not defined previously\n", $1, yylineno);
-			sym = createSymbol(INT_ARG, $1, yylineno);
-			addSymbol(active_symbol_table, sym);
-		}
-		if (sym->arg_type != INT_ARG && sym->arg_type != FLOAT_ARG) {
-			char err[100];
-			sprintf(err, "ERROR: Symbol '%s' at line %d is not a numeric type", $1, yylineno);
-			yyerror(err);
-			return 1;
-		}
-		$$ = $1;
-	}
-	;
-
 // ----------------------------------
 // Procedure calls 
 
@@ -493,9 +513,6 @@ procedure_call : print_func {
 	}
 	| read_func {
 		$$ = $1;
-	}
-	| PROCEDURE func_call_params {
-		$$ = $2;
 	}
 	;
 
@@ -555,14 +572,40 @@ print_arg : STRING {
 	;
 
 // ----------------------------------
-// Function calls
+// Functions
 function_call : SYMBOL func_call_params {
 		$$ = $2;
 	}
 	;
 
-func_call_params : LPAREN RPAREN
-	| LPAREN args RPAREN
+func_def_params : LPAREN RPAREN {
+		$$ = " ()";
+	}
+	| LPAREN def_args RPAREN {
+		char* str = malloc(strlen($2) + 3);
+		sprintf(str, " (%s)", $2);
+		$$ = str;
+	}
+	;
+
+def_args : symbol_definition {
+		$$ = $1;
+	}
+	| symbol_definition COMMA def_args {
+		char* str = malloc(strlen($1) + strlen($3) + 3);
+		sprintf(str, "%s, %s", $1, $3);
+		$$ = str;
+	}
+	;
+
+func_call_params : LPAREN RPAREN {
+		$$ = " ()";
+	}
+	| LPAREN args RPAREN {
+		char* str = malloc(strlen($2) + 3);
+		sprintf(str, " (%s)", $2);
+		$$ = str;
+	}
 	;
 
 args : arg {
@@ -577,7 +620,7 @@ args : arg {
 
 arg : base_type SYMBOL {
 		symbol_t *sym = getSymbol(active_symbol_table, $2);
-		char* str = malloc(strlen($1) + strlen($2) + 2);
+		char* str = malloc(sizeof(int) + strlen($2) + 2);
 		
 		if (sym == NULL) {
 			sym = createSymbol($1, $2, yylineno);
@@ -671,7 +714,8 @@ int main(int argc, char *argv[]) {
 	char* output;
 	methodSignatures = malloc(64);
 	strcpy(methodSignatures, "\0");
-	active_symbol_table = createSymbolTable();
+	global_symbol_table = createSymbolTable();
+	active_symbol_table = global_symbol_table;
 
 	/* Command line arguments parsing */
 	int c;

@@ -11,6 +11,7 @@ void printSymbolsTable(symbol_table_t* table) {
 
 symbol_table_t* createSymbolTable() {
     symbol_table_t* table = malloc(sizeof(symbol_table_t));
+    table->symbol = NULL;
     table->next = NULL;
     return table;
 }

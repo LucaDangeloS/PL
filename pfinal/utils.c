@@ -83,10 +83,9 @@ char* mapArgTypeToString(ARG_T type) {
 char *printHeaders()
 {
     char *headers = (char *)malloc(100);
-    sprintf(headers,
-    "#include <stdio.h>\n\
+    sprintf(headers,"#include <stdio.h>\n\
 #include <stdlib.h>\n\
-#include <string.h>\n
+#include <string.h>\n\
 #include <math.h>\n");
     return headers;
 }

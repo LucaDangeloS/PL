@@ -50,14 +50,12 @@ INT_T           (?i:INTEGER)
 REAL_T          (?i:REAL)
 STRING_T        (?i:STRING)
 LOGIC_T         (?i:BOOL)
-REGISTER_T      (?i:REGISTER)
-END_REGISTER_T  (?i:END_REGISTER)
 CHAR_T          (?i:CHAR)
 
 /* data types */
 INT             {digit}+
 REAL            {digit}+\.{digit}+
-STRING          {quote}({word}|{white_space}|{EQ}|{NEQ})*{quote}
+STRING          {quote}({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!")*{quote}
 LOGIC           (?i:TRUE)|(?i:FALSE)
 CHAR            {simple_quote}{letter}{simple_quote}
 
@@ -114,15 +112,13 @@ COMMA  [,]
 {REAL_T}        { return REAL_T;}
 {STRING_T}      { return STRING_T;}
 {LOGIC_T}       { return LOGIC_T;}
-{REGISTER_T}    { return REGISTER_T;}
-{END_REGISTER_T} { return END_REGISTER_T;}
 {CHAR_T}        { return CHAR_T;}
 {PRINT}         { return PRINT;}
 {READ}          { return READ;}
 {ASSIGN}        { return ASSIGN;}
 {PLUS}          { return PLUS;}
 {MINUS}         { return MINUS;}
-{COMMENT}       {  yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
+{COMMENT}       { yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
 {MULT}          { return MULT;}
 {DIV}           { return DIV;}
 {MOD}           { return MOD;}
