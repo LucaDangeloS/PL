@@ -661,22 +661,56 @@ base_type : STRING_T {
 
 %%
 int main(int argc, char *argv[]) {
+	/* Run flags */
+	flag_not_created_vars = 0;
+	stop_on_error = 0;
+	auto_create_vars = 0;
+	int show_help = 0;
+
 	extern FILE *yyin;
 	char* output;
 	methodSignatures = malloc(64);
 	strcpy(methodSignatures, "\0");
 	active_symbol_table = createSymbolTable();
 
-	switch (argc) {
-		case 1:
+	/* Command line arguments parsing */
+	int c;
+	while ((c = getopt(argc, argv, "isah")) != -1) {
+		switch (c) {
+			case 'i':
+				flag_not_created_vars = 0;
+				break;
+			case 's':
+				stop_on_error = 1;
+				break;
+			case 'a':
+				auto_create_vars = 1;
+				break;
+			case 'h':
+				show_help = 1;
+				break;
+			default:
+				break;
+		}
+	}
+
+	if (show_help) {
+		printf("Usage: %s [-isah] [input_file] [output_file]\n", argv[0]);
+		printf("Options:\n");
+		printf("  -i  Hide warnings for not declared variables\n");
+		printf("  -s  Stop on error\n");
+		printf("  -a  Auto declare variables, allows for more flexibility\n");
+		printf("  -h  Show this help message\n");
+		return 0;
+	}
+
+	switch (argc - optind) {
+		case 0:
 			yyin=stdin;
 			yyparse();
 			break;
-		case 3:
-			output = argv[2];
-			freopen(output, "a+", stdout); 
-		case 2:
-			yyin = fopen(argv[1], "r");
+		case 1:
+			yyin = fopen(argv[optind], "r");
 			if (yyin == NULL) {
 				printf("ERROR: No se ha podido abrir el fichero.\n");
 			}
@@ -685,11 +719,24 @@ int main(int argc, char *argv[]) {
 				fclose(yyin);
 			}
 			break;
-		default: printf("ERROR: Demasiados argumentos.\nSintaxis: %s [fichero_entrada]\n\n", argv[0]);
+		case 2:
+			output = argv[optind + 1];
+			freopen(output, "a+", stdout); 
+			yyin = fopen(argv[optind], "r");
+			if (yyin == NULL) {
+				printf("ERROR: No se ha podido abrir el fichero.\n");
+			}
+			else {
+				yyparse();
+				fclose(yyin);
+			}
+			break;
+		default: printf("ERROR: Demasiados argumentos.\nSintaxis: %s [-isah] [fichero_entrada]\n\n", argv[0]);
 	}
 	deleteSymbolTable(active_symbol_table);
 	return 0;
 }
+
 void yyerror (char const *message) { fprintf (stderr, "%s\n", message);}
 
 

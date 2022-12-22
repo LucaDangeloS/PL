@@ -1,0 +1,79 @@
+INTEGER FUNCTION fibonacciI(n:INTEGER)
+    current: INTEGER
+    next: INTEGER
+    current <- 0
+    next <- 1
+
+    FROM i <- 0 TO n DO
+        temp: INTEGER
+        temp <- current + next
+        current <- next
+        next <- temp
+    END_FOR
+  
+    RETURN current
+END_FUNCTION
+
+
+INTEGER FUNCTION fibonacciR(n:INTEGER)
+    IF n = 0 THEN
+        RETURN 0
+    ELSE IF n = 1 THEN
+        RETURN 1
+    ELSE
+        RETURN fibonacci(n - 1) + fibonacci(n - 2)
+    END_IF
+END_FUNCTION
+
+
+INTEGER FUNCTION add(x:INTEGER, y:INTEGER)
+    RETURN x + y
+END_FUNCTION
+
+
+INTEGER FUNCTION modulus(x:INTEGER, y:INTEGER)
+    RETURN x MOD y
+END_FUNCTION
+
+
+PROCEDURE get_numbers()
+  PRINT("Enter first number:")
+  READ(num1)
+  PRINT("Enter second number:")
+  READ(num2)
+END_PROCEDURE
+
+num1: INTEGER
+num2: INTEGER
+
+WHILE selection<>'e' DO
+    PRINT("Menu:")
+    PRINT("a. Add two numbers")
+    PRINT("m. Get the modulus of two numbers")
+    PRINT("r. Get the sum of the first n fibonacci numbers recursively")
+    PRINT("i. Get the sum of the first n fibonacci numbers iteratively")
+
+    PRINT("e. Exit")
+    READ(selection)
+
+    CASE selection:
+        'a':
+            get_numbers()
+            PRINT("Result: ", add(num1, num2))
+        'm':
+            get_numbers()
+            PRINT("Result: ", multiply(num1, num2))
+        'i':
+            PRINT("Enter a number:")
+            READ(num1)
+            PRINT("The sum of the first ", num1," fibonacci numbers is ", fibonacciI(num1))
+        'r':
+            PRINT("Enter a number:")
+            READ(num1)
+            PRINT("The sum of the first ", num1," fibonacci numbers is ", fibonacciR(num1))
+        'e':
+            PRINT("Bye!")
+        DEFAULT:
+            PRINT("Invalid selection")
+    END_CASE
+END_WHILE
