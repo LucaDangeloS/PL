@@ -1,17 +1,94 @@
-Nombre del grupo/estudiante: [insertar nombre]
+Luca D'angelo Sabin
 
-Objetivos de la práctica:
+Esta práctica consiste en el desarrollo de un compilador de pseudocódigo a C utilizando Flex y Bison. El objetivo principal es 
+implementar un analizador léxico y sintáctico para una variedad de pseudocódigo basada en la enseñada en el Grado de Ingeniería Informática 
+de la Universidad de Vigo, que a su vez está basado en pseudocódigo de Pascal. La sintaxis está traducida 
+al inglés y contiene ciertas modificaciones para adecuarse mejor a las necesidades de la práctica y poder gestionar de forma más flexible 
+los errores de sintaxis y léxicos durante el análisis. En seguida se detalla una pequeña lista de las modificaciones realizadas:
 
-    Desarrollar un compilador de pseudocódigo utilizando Flex y Bison
-    Implementar un analizador léxico y sintáctico para el pseudocódigo
-    Gestionar los errores de sintaxis y léxicos durante el análisis de forma flexible
+- Se quitó la restricción de que todas las variables tuviesen que ser declaradas al principio del programa.
+- Se descartó los tipos REGISTRO, los ARRAYS y los punteros (y por ende paso el por referencia).
+- Se quitaron el BREAK y el CONTINUE.
+- Las palabras reservadas son case insensitive.
 
-Ficheros que componen el proyecto:
+El pseudocódigo de entrada también sigue una serie de reglas:
 
-    practicaFinal.l: contiene la definición del analizador léxico utilizando Flex
-    practicaFinal.y: contiene la definición del analizador sintáctico utilizando Bison (YACC)
-    [utils.h, utils.c]: fichero de cabecera y archivo de código fuente adicionales que contienen funciones de utilidad para el proyecto
-    [symbolTable.h, symbolTable.c]: fichero de cabecera y archivo de código fuente adicionales que contienen funciones para manejar la tabla de símbolos
+- Los nombres de variables y funciones deben comenzar con una letra y pueden contener letras, números y guiones bajos (como en C).
+- Las funciones y/o procedimientos se tienen que definir antes o después del main.
+- Los parámetros de las funciones se tienen que pasar por valor.
+
+En seguida se detallan las estruturas definidas para el pseudocódigo, con su correspondiente sintaxis en C ("sintaxis en pseudocódigo" : "sintaxis en C"):
+
+Los tipos disponibles son los siguientes :
+
+- Integer : Int 
+- Real : Float 
+- Char : Char
+- String : String
+- Bool : Bool
+
+Las asignaciones se realizan con el operador "<-", por lo que la sintaxis para declarar y asignarle un valor a una variable es la siguiente:
+
+x: integer
+x <- 5
+
+Las operaciones aritméticas disponibles son las siguientes:
+
+-    x + y   : x + y
+-    x - y   : x - y
+-    x * y   : x * y
+-    x / y   : x / y
+-    x MOD y : x % y
+-    x = y   : x == y
+-    x <> y  : x != y
+-    x < y   : x < y
+-    x > y   : x > y
+-    x AND y : x &&y 
+-    x OR y  : x||y
+-    x POW y : pow(x, y)
+-      NOT x : !x
+-         -x : -x
+
+También, en el lenguage de pseudocódigo están definidas las siguientes estructuras de control.
+si se explicitan los paréntesis es porque esos paréntesis son obligatorios, y para partes opcionales se emcubrirá en "[]":
+    <expr> denota una expresión cualquiera, incluyendo estructuras de control.
+    <num_expr> denota una expresión numérica sencilla, sin estructuras de control (incluyen operaciones aritméticas sencillas y llamadas a funciones).
+    <const> denota una constante (que no sea una varaible);
+    <var> denota una variable o constante.
+    <assign> denota una asignación, del formato i <- x.
+
+- IF (<num_expr>) THEN
+  [ELSE <expr>]
+  END_IF
+
+- WHILE (<num_expr>) DO
+    <expr>
+  END_WHILE
+
+- FROM <assign> TO <var> DO
+    <expr>
+  END_FROM
+
+- DO (<num_expr>) 
+    WHILE (<num_expr>)
+  END_WHILE
+
+- CASE <var> OF
+    <const> : <expr>
+    [DEFAULT : <expr>]
+  END_CASE
+
+
+También se pueden escribir comentarios multilínea o de una sola línea, envolviéndolo entre "/*" y "*/".
+
+
+
+Los ficheros que componen el proyecto son "practicaFinal.l", que contiene la definición del analizador léxico utilizando Flex, y "practicaFinal.y", que contiene la definición del analizador sintáctico utilizando Bison (YACC). Además, se incluyen ficheros de cabecera y archivos de código fuente adicionales, "utils.h" y "utils.c" y "symbols.h" y "symbols.c", que contienen funciones de utilidad y para manejar una tabla de símbolos, respectivamente.
+Para compilar y ejecutar el compilador, es necesario tener Flex y Bison instalados en el sistema. Una vez en la carpeta del proyecto, se puede utilizar el comando "make run" para generar un ejecutable del compilador que luego se llamará con un archivo llamado menu.txt que contiene una demostración de algunas de las funcionalidades implementadas en el compilador. También se puede llamar al ejecutable pasando como primer argumento un fichero que contenga pseudocódigo para que sea compilado. En caso de añadir un segundo argumento el resultado se guardará en un archivo con dicho argumento por nombre.
+
+El analizador léxico se encarga de dividir el código de entrada en "tokens" o "palabras clave", que son utilizadas por el analizador sintáctico para verificar que el código siga la gramática correctamente. Si se encuentra un error de sintaxis, el analizador sintáctico genera un mensaje de error y se continúa la ejecución del compilador. Si se quiere detener en caso de error se puede usar la flag -s .Se considera la posibilidad de que el usuario pueda introducir código con errores accidentalmente. Por esto, se proporciona información sobre el manejo de variables en forma de mensajes de error.
+Uno de los problemas más interesantes surge con la implementación de los bucles for. Los ejemplos de código en los que me baso sugieren que no es necesario declarar previamente las variables de control del bucle. Esto requirió implementar un modo de generar automáticamente las declaraciones de variables, tanto en bucles como fuera de ellos, haciendo la sintaxis ligeramente más laxa y flexible. Este proceso se puede activar mediante una flag  -a .
+
 
 Instrucciones de compilación/ejecución:
 

@@ -26,7 +26,7 @@ START
             RETURN fibonacciR(n - 1) + fibonacciR(n - 2)
         END_IF
     END_IF
-    RETURN 0
+    RETURN -1
 END_FUNCTION
 
 INTEGER FUNCTION add(x:INTEGER, y:INTEGER)

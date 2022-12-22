@@ -58,7 +58,7 @@ char* argTypeToString(ARG_T type) {
     case LOGIC_ARG:
         return "LOGIC";
     default:
-        return "UNDEFINED";
+        return "void";
     }
 }
 
@@ -75,7 +75,7 @@ char* mapArgTypeToString(ARG_T type) {
     case LOGIC_ARG:
         return "int";
     default:
-        return "NULL";
+        return "void";
     }
 }
 
