@@ -131,37 +131,20 @@ genera un mensaje de error y se continúa la ejecución del compilador. Aviso: S
 explicitamente. 
 
 El programa también cuenta con algunas flags de ejecución, estas son:
-    -s : Para la ejecuión en caso de error en el manejo de variables.
-    Por esto, se proporciona información sobre el manejo de variables en forma de mensajes de error.
-Uno de los problemas más interesantes surge con la implementación de los bucles for. Los ejemplos de código en los que me baso sugieren que no es necesario declarar previamente las variables de control del bucle. Esto requirió implementar un modo de generar automáticamente las declaraciones de variables, tanto en bucles como fuera de ellos, haciendo la sintaxis ligeramente más laxa y flexible. Este proceso se puede activar mediante una flag  -a .
+    -s : Hace que se pare la ejecuión en caso de detección de error en el manejo de variables.
+    -i : Ignora los errores y warnings en el manejo de variables.
+    -a : Activa el modo de declaración automática de variables, haciendo la sintaxis ligeramente más laxa y flexible 
+        (AVISO: es experimental y puede no generar código correcto).
+    -h : Muestra la ayuda.
+
+Uno de los problemas más interesantes surge con el alcance de variables en lo que es la implementación de 
+los bucles for y definición de funciones/procedimientos. 
+Al igual que en código C, el alcance de la tabla de símbolos está limitada dentro de cada función/procedimiento 
+mediante el 'swapping' de la tabla de símbolo activa, permitiendo la detección de variables no definidas previamente.
+Lo mismo ocurre para los bucles for. Si la varaible de control de un bucle for no ha sido definida previamente, esta es declada 
+automaticamente en el scope del bucle for, y borrada del escope una vez terminado el bucle.
 
 
-Instrucciones de compilación/ejecución:
-
-    Asegurarse de tener instalado Flex y Bison en el sistema.
-    En una línea de comandos, navegar hasta la carpeta del proyecto.
-    Ejecute el comando "make run" para generar ejecutable del compilador.
-    Ejecutar el compilador con el comando "./practicaFinal" y pasar como argumento el archivo de pseudocódigo a compilar.
-
-Descripción del analizador léxico y sintáctico:
-El analizador léxico se encarga de dividir el código de entrada en "tokens" o "palabras clave", que son utilizadas por el analizador sintáctico para construir la estructura del código. Por ejemplo, el analizador léxico puede dividir el código "sum = a + b" en tres tokens: "sum", "=", y "a + b".
-
-El analizador sintáctico utilizará estos tokens para verificar que el código siga la gramática correcta del pseudocódigo. Si se encuentra un error de sintaxis, el analizador sintáctico generará un mensaje de error y detendrá el proceso de compilación.
-
-Tratamiento de errores:
-Para gestionar los errores de sintaxis y léxicos, se utilizan las funciones de error proporcionadas por Flex y Bison. Estas funciones permiten especificar mensajes de error personalizados y la acción a seguir en caso de encontrar un error durante el análisis. Por ejemplo, usamos la función "yyerror" de Bison para mostrar un mensaje de error cuando se intenta asignar un valor a una variable no inicializada y detenemos la ejecución del compilador. Para gestionar los errores léxicos, se puede utilizar la función "yylex" de Flex para identificar tokens desconocidos o inválidos y mostrar un mensaje de error correspondiente.
-
-Además, es importante considerar la posibilidad de que el usuario pueda introducir código con errores intencionalmente o por accidente. En este caso, es útil proporcionar suficiente información en los mensajes de error para que el usuario pueda corregir el problema de manera adecuada.
-
-Detalles sobre la gramática:
-La gramática utilizada para el pseudocódigo es definida en el archivo practicaFinal.y y sigue una aproximación traducida al inglés de las reglas de pseudocódigo utilizadas en el Grado de Ingeniería Informática de la Universidad de Vigo (ManualPseudocodigo.pdf).
-Se incluyen algunas modificaciones para simplificar la gramática y permitir que el compilador sea más flexible. Por ejemplo, se ha eliminado la restricción de que las variables deben ser declaradas antes de ser utilizadas y se ha permitido que las variables se puedan declarar en cualquier lugar del código.
-
-Problemas encontrados durante el desarrollo:
-Durante el desarrollo del compilador, se encontraron varios problemas principalmente relacionados con la implementación de la gramática.
-    Un ejemplo de este tipo de problemas es la definición de la gramática para la asignación de valores a variables. En el pseudocódigo, se permite asignar un valor a una variable utilizando la siguiente sintaxis: "variable <- valor". Sin embargo, esta definición de la gramática no permite asignar un valor a una variable utilizando la siguiente sintaxis: "variable <- variable". Para solucionar este problema, se ha modificado la gramática para permitir que la parte derecha de la asignación sea una expresión, que puede ser una variable o un valor.
-    Errores de sintaxis: pueden ocurrir si el código no sigue la gramática definida o si hay tokens que no son reconocidos por el analizador sintáctico.
-    Errores léxicos: pueden ocurrir si el analizador léxico no es capaz de dividir el código en tokens válidos o si hay tokens que no son reconocidos por el analizador léxico.
-    Problemas de rendimiento: pueden ocurrir si el código de entrada es muy largo o complejo, lo que puede hacer que el proceso de análisis sea lento o incluso fallido.
-
-Para solucionar estos problemas, es importante realizar pruebas exhaustivas del compilador y asegurarse de que todas las reglas sintácticas y léxicas estén correctamente definidas. Además, puede ser útil implementar mecanismos de depuración para ayudar a identificar y solucionar los problemas de manera eficiente.
+Por último, se incluye una carpeta de pruebas llamada "examples", en la que se escribieron pruebas modulares para cada 
+funcionalidad del compilador, y también se incluye un fichero "menu.txt" en el que se genera un programa que hace uso de todas 
+las características del compilador.
