@@ -15,7 +15,7 @@ char* methodSignatures;
 
 symbol_table_t* active_symbol_table;
 symbol_table_t* global_symbol_table;
-int flag_not_created_vars = 1;
+int warn_about_vars = 1;
 int stop_on_error = 0;
 int auto_create_vars = 0;
 
@@ -24,6 +24,8 @@ int flip_control_auto_create_vars = 0;
 int processing_procedure = 0;
 char* last_var_name;
 %}
+
+%define parse.trace
 
 %union {
 	char* valStr;
@@ -254,7 +256,7 @@ base_term : function_call {
 		$$ = str;
 	}
 	| FROM {
-		flag_not_created_vars = 0;
+		warn_about_vars = 0;
 		if (auto_create_vars) {
 			auto_create_vars = 0;
 			flip_control_auto_create_vars = 1;
@@ -264,7 +266,7 @@ base_term : function_call {
 			auto_create_vars = 1;
 			flip_control_auto_create_vars = 0;
 		}
-		flag_not_created_vars = 1;
+		warn_about_vars = 1;
 
 		// Remove line breaks
 		$3 = str_replace($3, "\n", "");
@@ -423,7 +425,7 @@ symbol_definition : SYMBOL COLON base_type {
 		char* str = malloc(strlen($1) + 15);
 		symbol_t* sym = createSymbol($3, $1, yylineno);
 		symbol_t* sym2 = getSymbol(active_symbol_table, $1);
-		if (sym2 != NULL) {
+		if (warn_about_vars && sym2 != NULL) {
 			char err[100];
 			sprintf(err, "WARNING: Symbol '%s' in line %d has already been declared previously in line %d", $1, yylineno, sym2->line);
 			yyerror(err);
@@ -440,7 +442,7 @@ assignation : symbol ASSIGN STRING {
 		char* str = malloc(strlen($1) + strlen($3) + 20);
 		int offset = 0;
 
-		if (sym == NULL) {
+		if (warn_about_vars && sym == NULL) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been declared before", yylineno, $1);
 			yyerror(err);
@@ -456,7 +458,7 @@ assignation : symbol ASSIGN STRING {
 			missed_last_var = 0;
 		}
 
-		if (sym != NULL && sym->arg_type != STRING_ARG) {
+		if (warn_about_vars && sym != NULL && sym->arg_type != STRING_ARG) {
 			char err[100];
 			sprintf(err, "ERROR: Cannot assign string to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
 			yyerror(err);
@@ -471,7 +473,7 @@ assignation : symbol ASSIGN STRING {
 		char* str = malloc(strlen($1) + sizeof($3) + 20);
 		int offset = 0;
 
-		if (!auto_create_vars && sym == NULL && flag_not_created_vars) {
+		if (warn_about_vars && !auto_create_vars && sym == NULL && warn_about_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been declared before", yylineno, $1);
 			yyerror(err);
@@ -486,7 +488,7 @@ assignation : symbol ASSIGN STRING {
 			missed_last_var = 0;
 		}
 
-		if (sym != NULL && sym->arg_type != LOGIC_ARG) {
+		if (warn_about_vars && sym != NULL && sym->arg_type != LOGIC_ARG) {
 			char err[100];
 			sprintf(err, "ERROR: Cannot assign bool to symbol '%s' of type %s in line %d", $1, mapArgTypeToString(sym->arg_type), yylineno);
 			yyerror(err);
@@ -505,7 +507,7 @@ assignation : symbol ASSIGN STRING {
 		char* str = malloc(strlen($1) + strlen($3) + 10);
 		int offset = 0;
 
-		if (!auto_create_vars && sym == NULL && flag_not_created_vars) {
+		if (!auto_create_vars && sym == NULL && warn_about_vars) {
 			char err[100];
 			sprintf(err, "ERROR in line %d: Cannot assign value to symbol '%s' that has not been declared before", yylineno, $1);
 			yyerror(err);
@@ -532,7 +534,7 @@ assignation : symbol ASSIGN STRING {
 
 symbol : SYMBOL {
 		symbol_t *sym = getSymbol(active_symbol_table, $1);
-		if (sym == NULL && flag_not_created_vars) {
+		if (sym == NULL && warn_about_vars) {
 			fprintf(stderr, "Warning: Symbol '%s' at line %d not defined previously\n", $1, yylineno);
 			missed_last_var = 1;
 		}
@@ -792,7 +794,7 @@ base_type : STRING_T {
 %%
 int main(int argc, char *argv[]) {
 	/* Run flags */
-	flag_not_created_vars = 0;
+	warn_about_vars = 0;
 	stop_on_error = 0;
 	auto_create_vars = 0;
 	int show_help = 0;
@@ -809,7 +811,7 @@ int main(int argc, char *argv[]) {
 	while ((c = getopt(argc, argv, "isah")) != -1) {
 		switch (c) {
 			case 'i':
-				flag_not_created_vars = 0;
+				warn_about_vars = 0;
 				break;
 			case 's':
 				stop_on_error = 1;

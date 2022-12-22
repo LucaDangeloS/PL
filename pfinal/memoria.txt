@@ -54,7 +54,7 @@ Las operaciones aritméticas disponibles son las siguientes:
 -    x > y   : x > y
 -    x AND y : x &&y 
 -    x OR y  : x||y
--    x POW y : pow(x, y)
+-    x ^ y : pow(x, y)
 -      NOT x : !x
 
 
@@ -140,7 +140,7 @@ El programa también cuenta con algunas flags de ejecución, estas son:
 
 También se puede y ejecutar el programa con el Makefile cambiando los parámetros
 FICHERO_DE_PRUEBA y OUTPUT del Makefile, y añadiendo las flags oportunas por ejemplo:
-    make run ARGS=sa
+    make run ARGS=-sa
 
 por defecto el output se guarda en "output.c".
 

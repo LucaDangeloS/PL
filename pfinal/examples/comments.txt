@@ -1,3 +1,6 @@
-VAR1 : INTEGER/* this is a comment at the end */
+VAR1 : INTEGER/* this is a comment */
 VAR1 <- 1
+/* Now
+a multiline
+comment */
 PRINT(VAR1)

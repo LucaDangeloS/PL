@@ -16,7 +16,7 @@ simple_quote [']
 colon ":"
 semicolon [;]
 word [0-9a-zA-Z_]*
-unrestrictive_word ({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!"|":"|"."|",")*
+unrestrictive_word ({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!"|"?"|":"|"."|",")*
 
 /* variables and assignation */
 SYMBOL          {letter}+{word}

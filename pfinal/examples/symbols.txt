@@ -1,18 +1,17 @@
-INTEGER FUNCTION fibonacciI(n:INTEGER)
-START
-    current: INTEGER
-    next: INTEGER
-    current <- 0
-    next <- 1
-    
-    FROM i <- 0 TO n DO
-        temp: INTEGER
-        temp <- current + next
-        current <- next
-        next <- temp
-    END_FROM
-  
-    RETURN current
-END_FUNCTION
+x:integer
+y:integer
+z:integer
 
-print(10)
+str1 : string
+str2 : string
+
+x <- 1
+y <- 2
+z <- x + y
+z <- z ^ z
+
+str1 <- "Hello"
+str2 <- "World"
+z <- "again?"
+
+print (z)
