@@ -1,54 +1,38 @@
 #include "utils.h"
 
-char *boolToString(int i, int includeQuotes)
-{
-    char *str = malloc(sizeof(char) * 10);
-    if (includeQuotes)
-    {
+char* boolToString(int i, int includeQuotes) {
+    char* str = malloc(sizeof(char)*10);
+    if (includeQuotes) {
         sprintf(str, "\"%s\"", i ? "TRUE" : "FALSE");
-    }
-    else
-    {
+    } else {
         sprintf(str, "%s", i ? "TRUE" : "FALSE");
     }
     return str;
 }
 
-
-char *intToString(int i, int includeQuotes)
-{
-    char *str = malloc(sizeof(int) * 10);
-    if (includeQuotes)
-    {
+char* intToString(int i, int includeQuotes) {
+    char* str = malloc(sizeof(int)*10);
+    if (includeQuotes) {
         sprintf(str, "\"%d\"", i);
-    }
-    else
-    {
+    } else {
         sprintf(str, "%d", i);
     }
     return str;
 }
 
-
-char *floatToString(float f, int includeQuotes)
-{
-    char *str = malloc(sizeof(char) * 10);
-    if (includeQuotes)
-    {
+char* floatToString(float f, int includeQuotes) {
+    char* str = malloc(sizeof(char)*10);
+    if (includeQuotes) {
         sprintf(str, "\"%f\"", f);
-    }
-    else
-    {
+    } else {
         sprintf(str, "%f", f);
     }
     return str;
 }
 
-char *charToString(char c, int includeQuotes)
-{
-    char *str = malloc(sizeof(char) * 2);
-    switch (includeQuotes)
-    {
+char* charToString(char c, int includeQuotes) {
+    char* str = malloc(sizeof(char)*2+2);
+    switch (includeQuotes){
     case 1:
         sprintf(str, "\"%c\"", c);
         break;
@@ -58,15 +42,12 @@ char *charToString(char c, int includeQuotes)
     default:
         sprintf(str, "%c", c);
     }
-
     printf("%d\n", strlen(str));
     return str;
 }
 
-char *argTypeToString(ARG_T type)
-{
-    switch (type)
-    {
+char* argTypeToString(ARG_T type) {
+    switch (type){
     case STRING_ARG:
         return "STRING";
     case CHAR_ARG:
@@ -82,10 +63,8 @@ char *argTypeToString(ARG_T type)
     }
 }
 
-char *mapArgTypeToString(ARG_T type)
-{
-    switch (type)
-    {
+char* mapArgTypeToString(ARG_T type) {
+    switch (type){
     case STRING_ARG:
         return "char*";
     case CHAR_ARG:
@@ -101,68 +80,63 @@ char *mapArgTypeToString(ARG_T type)
     }
 }
 
-char *printHeaders()
-{
-    char *headers = (char *)malloc(1000);
-    sprintf(headers,
-            "#include <stdio.h>\n\
+char* printHeaders() {
+	char* headers = (char*) malloc(1000);
+	sprintf(headers, 
+	"#include <stdio.h>\n\
 #include <stdlib.h>\n\
-#include <string.h>\n\n");
-    return headers;
+#include <string.h>\n\n"
+	);
+	return headers;
 }
 
-char *initMainSegment()
-{
-    char *main = (char *)malloc(40);
-    sprintf(main,
-            "int main(int argc, char *argv[]) {");
+char* initMainSegment() {
+    char* main = (char*) malloc(40);
+    sprintf(main, 
+    "int main(int argc, char *argv[]) {"
+    );
     return main;
 }
 
-char *processSymbolForPrint(symbol_t sym)
-{
-    char *str = malloc(100);
+char* processSymbolForPrint(symbol_t sym) {
+    char* str = malloc(100);
 
-    switch (sym.arg_type)
-    {
-    case LOGIC_ARG:
-        strcpy(str, sym.arg_name);
-        strcat(str, " ? \"TRUE\" : \"FALSE\"");
-        break;
-    case STRING_ARG:
-        strcpy(str, "\"%s\", ");
-        break;
-    case CHAR_ARG:
-        strcpy(str, "\"%c\", ");
-        break;
-    case INT_ARG:
-        strcpy(str, "\"%d\", ");
-        break;
-    case FLOAT_ARG:
-        strcpy(str, "\"%f\", ");
-        break;
+    switch (sym.arg_type) {
+        case LOGIC_ARG:
+            strcpy(str, sym.arg_name);
+            strcat(str, " ? \"TRUE\" : \"FALSE\"");
+            break;
+        case STRING_ARG:
+            strcpy(str, "\"%s\", ");
+            break;
+        case CHAR_ARG:
+            strcpy(str, "\"%c\", ");
+            break;
+        case INT_ARG:
+            strcpy(str, "\"%d\", ");
+            break;
+        case FLOAT_ARG:
+            strcpy(str, "\"%f\", ");
+            break;
     }
-    if (sym.arg_type != LOGIC_ARG)
-    {
+    if (sym.arg_type != LOGIC_ARG) {
         strcat(str, sym.arg_name);
     }
 
     return str;
 }
 
-char *concat(char *s1, char *s2)
+char* concat(char *s1, char *s2)
 {
     int s1len = strlen(s1);
     int s2len = strlen(s2);
     int size = s1len + s2len + 1;
     char *s = calloc(size, sizeof(char));
 
-    for (int i = 0; i < s1len; i++)
-    {
+    for (int i = 0; i < s1len; i++) {
         s[i] = s1[i];
     }
-    for (int i = 0; i < s2len; i++)
-    {
+    for (int i = 0; i < s2len; i++) {
         s[i + s1len] = s2[i];
     }
     s[size - 1] = '\0';
@@ -170,15 +144,14 @@ char *concat(char *s1, char *s2)
 }
 
 // You must free the result if result is non-NULL.
-char *str_replace(char *orig, char *rep, char *with)
-{
-    char *result;  // the return string
-    char *ins;     // the next insert point
-    char *tmp;     // varies
-    int len_rep;   // length of rep (the string to remove)
-    int len_with;  // length of with (the string to replace rep with)
+char* str_replace(char *orig, char *rep, char *with) {
+    char *result; // the return string
+    char *ins;    // the next insert point
+    char *tmp;    // varies
+    int len_rep;  // length of rep (the string to remove)
+    int len_with; // length of with (the string to replace rep with)
     int len_front; // distance between rep and end of last rep
-    int count;     // number of replacements
+    int count;    // number of replacements
 
     // sanity checks and initialization
     if (!orig || !rep)
@@ -192,8 +165,7 @@ char *str_replace(char *orig, char *rep, char *with)
 
     // count the number of replacements needed
     ins = orig;
-    for (count = 0; tmp = strstr(ins, rep); ++count)
-    {
+    for (count = 0; tmp = strstr(ins, rep); ++count) {
         ins = tmp + len_rep;
     }
 
@@ -207,8 +179,7 @@ char *str_replace(char *orig, char *rep, char *with)
     //    tmp points to the end of the result string
     //    ins points to the next occurrence of rep in orig
     //    orig points to the remainder of orig after "end of rep"
-    while (count--)
-    {
+    while (count--) {
         ins = strstr(orig, rep);
         len_front = ins - orig;
         tmp = strncpy(tmp, orig, len_front) + len_front;
@@ -219,43 +190,38 @@ char *str_replace(char *orig, char *rep, char *with)
     return result;
 }
 
-int checkOcurrences(char *s, char c)
-{
-    static int i = 0, count = 0;
-    if (!s[i])
+int checkOcurrences(char *s,char c) {
+    static int i=0,count=0;
+    if(!s[i])
     {
-        return count;
+    	return count;
     }
     else
     {
-        if (s[i] == c)
-        {
-            count++;
-        }
-        i++;
-        checkOcurrences(s, c);
-    }
+        if(s[i]==c)
+    	{
+  			count++;
+		}
+		i++;
+		checkOcurrences(s, c);
+	}
 }
 
-char **parseAssignation(char *str)
-{
-    // Parse the assignation from format i = x to create a list of tokens
+char** parseAssignation(char* str) {
+    // Parse the assignation from format i<- x to create a list of tokens
     // [0] = i
     // [1] = x
-    char **tokens = malloc(sizeof(char *) * 2);
-    char *token = strtok(str, "=");
+    char** tokens = malloc(sizeof(char*)*2);
+    char* token = strtok(str, "<-");
     int i = 0;
-    while (token != NULL)
-    {
+    while (token != NULL) {
         tokens[i] = token;
-        token = strtok(NULL, "=");
+        token = strtok(NULL, " = ");
         i++;
     }
     return tokens;
 }
-
-char *trimWhitespace(char *str)
-{
+char *trimWhitespace(char *str){
     char *end;
 
     // Trim leading space
