@@ -51,6 +51,7 @@ PROCEDURE get_numbers(num1:INTEGER, num2:INTEGER)
 START
     PRINT("Enter first number:")
     READ(num1)
+    num2 <- 7
     PRINT("Enter second number:")
     READ(num2)
 END_PROCEDURE

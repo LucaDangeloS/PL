@@ -7,7 +7,7 @@ al inglés y contiene ciertas modificaciones para adecuarse mejor a las necesida
 los errores de sintaxis y léxicos durante el análisis. En seguida se detalla una pequeña lista de las modificaciones realizadas:
 
 - Se quitó la restricción de que todas las variables tuviesen que ser declaradas al principio del programa.
-- Se descartó los tipos REGISTRO, los ARRAYS y los punteros (y por ende paso el por referencia).
+- Se descartó los tipos REGISTRO, los ARRAYS y los punteros explícitos.
 - Se quitaron el BREAK y el CONTINUE.
 - Las palabras reservadas son case insensitive.
 
@@ -103,6 +103,9 @@ Como se mencionó antes, se pueden definir funciones y procedimientos (funciones
   START
     <expr>
   END_PROCEDURE
+  
+  Nota: Dentro de los procedures todas las variables son pasadas por referencia y son asignadas por referencia.
+    (pueden ser erróneas para strings por como funciona C, se considera una limitación conocida)
 
 También se incluyen dos funciones built-in para leer y escribir por pantalla, respectivamente:
 
@@ -112,11 +115,24 @@ También se incluyen dos funciones built-in para leer y escribir por pantalla, r
     Los argumentos de WRITE son atómicos, por lo que no se le pueden pasar expresiones (pero sí llamadas a funciones)
 
 
+Los ficheros que componen el proyecto son "practicaFinal.l", que contiene la definición del analizador léxico utilizando Flex, 
+y "practicaFinal.y", que contiene la definición del analizador sintáctico utilizando Bison (YACC). 
+Además, se incluyen ficheros de cabecera y archivos de código fuente adicionales, "utils.h" y "utils.c" y "symbols.h" y "symbols.c", 
+que contienen funciones de utilidad y para manejar la table de símbolos, respectivamente.
 
-Los ficheros que componen el proyecto son "practicaFinal.l", que contiene la definición del analizador léxico utilizando Flex, y "practicaFinal.y", que contiene la definición del analizador sintáctico utilizando Bison (YACC). Además, se incluyen ficheros de cabecera y archivos de código fuente adicionales, "utils.h" y "utils.c" y "symbols.h" y "symbols.c", que contienen funciones de utilidad y para manejar una tabla de símbolos, respectivamente.
-Para compilar y ejecutar el compilador, es necesario tener Flex y Bison instalados en el sistema. Una vez en la carpeta del proyecto, se puede utilizar el comando "make run" para generar un ejecutable del compilador que luego se llamará con un archivo llamado menu.txt que contiene una demostración de algunas de las funcionalidades implementadas en el compilador. También se puede llamar al ejecutable pasando como primer argumento un fichero que contenga pseudocódigo para que sea compilado. En caso de añadir un segundo argumento el resultado se guardará en un archivo con dicho argumento por nombre.
+Para compilar y ejecutar el compilador se puede utilizar el comando "make run" para generar un ejecutable del compilador que 
+luego se llamará con un archivo llamado menu.txt que contiene una demostración de algunas de las funcionalidades implementadas 
+en el compilador. También se puede llamar al ejecutable pasando como primer argumento un fichero que contenga pseudocódigo 
+para que sea compilado, y opcionalmente un segundo argumento en el que será el fcihero donde se guardará el output del programa.
 
-El analizador léxico se encarga de dividir el código de entrada en "tokens" o "palabras clave", que son utilizadas por el analizador sintáctico para verificar que el código siga la gramática correctamente. Si se encuentra un error de sintaxis, el analizador sintáctico genera un mensaje de error y se continúa la ejecución del compilador. Si se quiere detener en caso de error se puede usar la flag -s .Se considera la posibilidad de que el usuario pueda introducir código con errores accidentalmente. Por esto, se proporciona información sobre el manejo de variables en forma de mensajes de error.
+El analizador léxico se encarga de dividir el código de entrada en "tokens" o "palabras clave", que son utilizadas por el analizador 
+sintáctico para verificar que el código siga la gramática correctamente. Si se encuentra un error de sintaxis, el analizador sintáctico 
+genera un mensaje de error y se continúa la ejecución del compilador. Aviso: Si la estructura sintáctica es la que falla no se mencionará cuál es el error 
+explicitamente. 
+
+El programa también cuenta con algunas flags de ejecución, estas son:
+    -s : Para la ejecuión en caso de error en el manejo de variables.
+    Por esto, se proporciona información sobre el manejo de variables en forma de mensajes de error.
 Uno de los problemas más interesantes surge con la implementación de los bucles for. Los ejemplos de código en los que me baso sugieren que no es necesario declarar previamente las variables de control del bucle. Esto requirió implementar un modo de generar automáticamente las declaraciones de variables, tanto en bucles como fuera de ellos, haciendo la sintaxis ligeramente más laxa y flexible. Este proceso se puede activar mediante una flag  -a .
 
 

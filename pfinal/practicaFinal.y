@@ -497,7 +497,7 @@ assignation : symbol ASSIGN STRING {
 		}
 
 		offset = strlen(str);
-		snprintf(str+offset, strlen($1) + sizeof($3) + 20, "\n%s = %d;", $1, $3);
+		snprintf(str+offset, strlen($1) + sizeof($3) + 20, "\n%s%s = %d;", processing_procedure ? "*" : "", $1, $3);
 		$$ = str;
 	}
 	| symbol ASSIGN atomic {
@@ -518,13 +518,13 @@ assignation : symbol ASSIGN STRING {
 		if (auto_create_vars && missed_last_var) {
 			// get symbol type
 
-			sprintf(str, "\n%s %s;", $1);
+			sprintf(str, "\n%s%s %s;", processing_procedure ? "*" : "", $1);
 			missed_last_var = 0;
 		}
 
 		// Checking for errors here would be more difficult due to the lack of type information
 		offset = strlen(str);
-		snprintf(str+offset, strlen($1) + strlen($3) + 10, "\n%s = %s;", $1, $3);
+		snprintf(str+offset, strlen($1) + strlen($3) + 10, "\n%s%s = %s;", processing_procedure ? "*" : "", $1, $3);
 		$$ = str;
 	}
 	;
