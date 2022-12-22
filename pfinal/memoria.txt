@@ -88,7 +88,7 @@ si se explicitan los paréntesis es porque esos paréntesis son obligatorios, y 
   END_CASE
 
 
-También se pueden escribir comentarios multilínea o de una sola línea, envolviéndolo entre "/*" y "*/".
+También se pueden escribir comentarios de una sola línea, envolviéndolo entre "/*" y "*/".
 
 Como se mencionó antes, se pueden definir funciones y procedimientos (funciones void). La sintaxis para definirlas es la siguiente:
     <type> es un tipo básico del pseudocódigo
@@ -154,4 +154,4 @@ automaticamente en el scope del bucle for, y borrada del escope una vez terminad
 
 Por último, se incluye una carpeta de pruebas llamada "examples", en la que se escribieron pruebas modulares para cada 
 funcionalidad del compilador, y también se incluye un fichero "menu.txt" en el que se genera un programa que hace uso de todas 
-las características del compilador.
+las características del compilador. Para compilar a código C todos los ficheros de ejemplo se puede utilizar el comando "make test".
