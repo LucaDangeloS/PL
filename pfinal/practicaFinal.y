@@ -794,9 +794,6 @@ base_type : STRING_T {
 %%
 int main(int argc, char *argv[]) {
 	/* Run flags */
-	warn_about_vars = 0;
-	stop_on_error = 0;
-	auto_create_vars = 0;
 	int show_help = 0;
 
 	extern FILE *yyin;

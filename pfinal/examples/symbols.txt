@@ -12,6 +12,7 @@ z <- z ^ z
 
 str1 <- "Hello"
 str2 <- "World"
+/* This is surely gonna crash... */
 z <- "again?"
 
 print (z)

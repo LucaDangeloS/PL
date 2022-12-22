@@ -1,8 +1,9 @@
 integer function foo(xf1:integer)
 start
     if (xf1 > 10) then
-        print("polla")
-        return foo(xf1-1)
+        print("test")
+        /* It needs to have this spacing in the '-' */
+        return foo(xf1 - 1)
     else
         print("cono")
         return 0

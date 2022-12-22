@@ -6,12 +6,12 @@ EXAMPLES_FOLDER = examples/
 COMPILED_OUTPUT = $(EXAMPLES_FOLDER)compiled/
 
 # Cambiar en funcion del ejemplo que se quiera probar
-FICHERO_DE_PRUEBA = symbols
+FICHERO_DE_PRUEBA = fromto
 
 OUTPUT = $(FICHERO_DE_PRUEBA)
 PRUEBA = $(EXAMPLES_FOLDER)$(FICHERO_DE_PRUEBA).txt
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
-ARGS = -ia
+ARGS = 
 # All final compiled .c output files will be under the compiled folder inside the examples folder
 
 # Generates the final .c output file from the pseudocode
@@ -45,19 +45,19 @@ run-output:
 compile-all-output:
 	# Run 'make generate' for all the examples in the examples folder
 	mkdir -p $(COMPILED_OUTPUT)
-	$(foreach file, $(TEST_FILES), make generate PRUEBA=$(file) OUTPUT=$(notdir $(basename $(file))) ARGS=-ia;)
+	$(foreach file, $(TEST_FILES), make generate PRUEBA=$(file) OUTPUT=$(notdir $(basename $(file))) ARGS=-i;)
 
 # Debug
 
-debug:
+debug: debug-compile
+	./$(FUENTE) $(ARGS) $(PRUEBA)
+
+debug-compile:
 	flex -d $(FUENTE).l
 	bison --verbose -d -t --o $(FUENTE).tab.c $(FUENTE).y -yd -Wcounterexamples
 	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(UTILS).c $(SYMBOLS).c -$(LIB) -ly -g
 
-run-debug: debug
-	./$(FUENTE) $(ARGS) $(PRUEBA)
-
-debug-gdb: debug
+debug-gdb: debug-compile
 	gdb $(FUENTE)
 
 # Clean
