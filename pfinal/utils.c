@@ -106,16 +106,16 @@ char* processSymbolForPrint(symbol_t sym) {
             strcat(str, " ? \"TRUE\" : \"FALSE\"");
             return str;
         case STRING_ARG:
-            strcpy(str, "\"%s\", ");
+            strcpy(str, "\"%s\\n\", ");
             break;
         case CHAR_ARG:
-            strcpy(str, "\"%c\", ");
+            strcpy(str, "\"%c\\n\", ");
             break;
         case INT_ARG:
-            strcpy(str, "\"%d\", ");
+            strcpy(str, "\"%d\\n\", ");
             break;
         case FLOAT_ARG:
-            strcpy(str, "\"%f\", ");
+            strcpy(str, "\"%f\\n\", ");
             break;
     }
     strcat(str, sym.arg_name);

@@ -17,6 +17,7 @@ El pseudocódigo de entrada también sigue una serie de reglas:
 - Las funciones y/o procedimientos se tienen que definir antes o después del main.
 - Los parámetros de las funciones se tienen que pasar por valor.
 - Las funciones y procedimientos delcarados solo están visibles para el escope de las posteriores declaraciones y el main.
+- La sección de main (código fuera de funciones y procedimientos) es obligatoria.
 
 Antes de nada, se debe tener en cuenta que el pseudocódigo no es un lenguaje de programación, sino un lenguaje de especificación, por lo que 
 no hacen comprobaciones exhaustivas que haría un compilador y la lógica y control de variables se tiene que hacer cargo el usuario.
@@ -137,14 +138,16 @@ El programa también cuenta con algunas flags de ejecución, estas son:
         (AVISO: es experimental y puede no generar código correcto).
     -h : Muestra la ayuda.
 
-También se puede y ejecutar el programa con el Makefile cambiando el parámetro
-FICHERO_DE_PRUEBA del Makefile, y añadiendo las flags oportunas por ejemplo:
+También se puede y ejecutar el programa con el Makefile cambiando los parámetros
+FICHERO_DE_PRUEBA y OUTPUT del Makefile, y añadiendo las flags oportunas por ejemplo:
     make run ARGS=sa
+
+por defecto el output se guarda en "output.c".
 
 Uno de los problemas más interesantes surge con el alcance de variables en lo que es la implementación de 
 los bucles for y definición de funciones/procedimientos. 
-Al igual que en código C, el alcance de la tabla de símbolos está limitada dentro de cada función/procedimiento 
-mediante el 'swapping' de la tabla de símbolo activa, permitiendo la detección de variables no definidas previamente.
+Al igual que en código C, el alcance de la tabla de símbolos está limitada dentro de cada función/procedimiento.
+Para esto, se hace un 'swapping' de la tabla de símbolo activa, permitiendo la detección de variables no definidas previamente.
 Lo mismo ocurre para los bucles for. Si la varaible de control de un bucle for no ha sido definida previamente, esta es declada 
 automaticamente en el scope del bucle for, y borrada del escope una vez terminado el bucle.
 

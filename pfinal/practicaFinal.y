@@ -581,8 +581,8 @@ print_args : print_arg {
 	;
 
 print_arg : STRING {
-		char* str = malloc(strlen($1) + 3);
-		sprintf(str, "\"%s\"", $1);
+		char* str = malloc(strlen($1) + 5);
+		sprintf(str, "\"%s\\n\"", $1);
 		$$ = str;
 	}
 	| INT 	{
@@ -852,7 +852,7 @@ int main(int argc, char *argv[]) {
 			break;
 		case 2:
 			output = argv[optind + 1];
-			freopen(output, "a+", stdout); 
+			freopen(output, "w+", stdout); 
 			yyin = fopen(argv[optind], "r");
 			if (yyin == NULL) {
 				printf("ERROR: No se ha podido abrir el fichero.\n");
