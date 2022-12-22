@@ -3,9 +3,9 @@ LIB = lfl
 UTILS = utils
 SYMBOLS = symbols
 EXAMPLES_FOLDER = examples/
-PRUEBA = $(EXAMPLES_FOLDER)menu.txt
+PRUEBA = $(EXAMPLES_FOLDER)functions.txt
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
-ARGS = "-isa"
+ARGS = -isa
 
 test: run clean
 
