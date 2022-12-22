@@ -137,7 +137,8 @@ El programa también cuenta con algunas flags de ejecución, estas son:
         (AVISO: es experimental y puede no generar código correcto).
     -h : Muestra la ayuda.
 
-También se puede y ejecutar el programa con el Makefile y las flags, por ejemplo: 
+También se puede y ejecutar el programa con el Makefile cambiando el parámetro
+FICHERO_DE_PRUEBA del Makefile, y añadiendo las flags oportunas por ejemplo:
     make run ARGS=sa
 
 Uno de los problemas más interesantes surge con el alcance de variables en lo que es la implementación de 

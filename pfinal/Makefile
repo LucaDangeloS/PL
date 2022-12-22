@@ -3,7 +3,8 @@ LIB = lfl
 UTILS = utils
 SYMBOLS = symbols
 EXAMPLES_FOLDER = examples/
-PRUEBA = $(EXAMPLES_FOLDER)menu.txt
+FICHERO_DE_PRUEBA = menu.txt
+PRUEBA = $(EXAMPLES_FOLDER)$(FICHERO_DE_PRUEBA)
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
 ARGS =ia
 
@@ -28,7 +29,7 @@ run-debug: debug
 
 run-all:compile
 	@for file in $(notdir $(TEST_FILES)); do \
-		./$(FUENTE) $(ARGS) $(PRUEBA);  \
+		./$(FUENTE) $(ARGS) file;  \
 	done
 
 clean:
