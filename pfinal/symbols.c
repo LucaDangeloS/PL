@@ -34,7 +34,6 @@ symbol_t* createSymbol(ARG_T type, char* name, int line) {
 }
 
 void addSymbol(symbol_table_t* table, symbol_t* symbol) {
-    printf("Adding symbol %s in line %d\n", symbol->arg_name, symbol->line);
     while (getNext(table) != NULL) {
         table = getNext(table);
     }

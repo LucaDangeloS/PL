@@ -6,7 +6,7 @@
 #include <string.h>
 #include <ctype.h>
 
-typedef enum { STRING_ARG, CHAR_ARG, INT_ARG, FLOAT_ARG, LOGIC_ARG } ARG_T;
+typedef enum { INT_ARG, STRING_ARG, CHAR_ARG, FLOAT_ARG, LOGIC_ARG } ARG_T;
 
 typedef struct {
     ARG_T arg_type;

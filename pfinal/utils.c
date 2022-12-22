@@ -5,7 +5,15 @@ char *boolToString(int i, int includeQuotes)
     char *str = malloc(sizeof(char) * 10);
     if (includeQuotes)
     {
+char *boolToString(int i, int includeQuotes)
+{
+    char *str = malloc(sizeof(char) * 10);
+    if (includeQuotes)
+    {
         sprintf(str, "\"%s\"", i ? "TRUE" : "FALSE");
+    }
+    else
+    {
     }
     else
     {
@@ -14,6 +22,11 @@ char *boolToString(int i, int includeQuotes)
     return str;
 }
 
+char *intToString(int i, int includeQuotes)
+{
+    char *str = malloc(sizeof(int) * 10);
+    if (includeQuotes)
+    {
 char *intToString(int i, int includeQuotes)
 {
     char *str = malloc(sizeof(int) * 10);
@@ -33,7 +46,15 @@ char *floatToString(float f, int includeQuotes)
     char *str = malloc(sizeof(char) * 10);
     if (includeQuotes)
     {
+char *floatToString(float f, int includeQuotes)
+{
+    char *str = malloc(sizeof(char) * 10);
+    if (includeQuotes)
+    {
         sprintf(str, "\"%f\"", f);
+    }
+    else
+    {
     }
     else
     {
@@ -65,15 +86,15 @@ char *argTypeToString(ARG_T type)
 {
     switch (type)
     {
-    case 0:
+    case STRING_ARG:
         return "STRING";
-    case 1:
+    case CHAR_ARG:
         return "CHAR";
-    case 2:
+    case INT_ARG:
         return "INT";
-    case 3:
+    case FLOAT_ARG:
         return "FLOAT";
-    case 4:
+    case LOGIC_ARG:
         return "LOGIC";
     default:
         return "UNDEFINED";
@@ -84,15 +105,15 @@ char *mapArgTypeToString(ARG_T type)
 {
     switch (type)
     {
-    case 0:
+    case STRING_ARG:
         return "char*";
-    case 1:
+    case CHAR_ARG:
         return "char";
-    case 2:
+    case INT_ARG:
         return "int";
-    case 3:
+    case FLOAT_ARG:
         return "float";
-    case 4:
+    case LOGIC_ARG:
         return "int";
     default:
         return "NULL";
