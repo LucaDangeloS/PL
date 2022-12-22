@@ -18,8 +18,10 @@ symbol_table_t* global_symbol_table;
 int flag_not_created_vars = 1;
 int stop_on_error = 0;
 int auto_create_vars = 0;
+
 int missed_last_var = 0;
 int flip_control_auto_create_vars = 0;
+int processing_procedure = 0;
 char* last_var_name;
 %}
 
@@ -48,7 +50,8 @@ char* last_var_name;
 %type <valStr> switch_value switch_case_body case_value
 /* functions */
 %token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE END_FUNCTION 
-%type <valStr> function_call func_call_params arg args func_declarations ret_sttm procedure_call declaration func_def_params def_args func_body
+%type <valStr> function_call func_call_params arg args func_declarations procedure_def_params procedure_def_args
+%type <valStr> ret_sttm procedure_call declaration func_def_params def_args func_body
 /* data types definitions */
 %token <valStr> INT_T REAL_T STRING_T LOGIC_T CHAR_T
 
@@ -142,7 +145,8 @@ declaration :
 		addSymbol(active_symbol_table, procedure_sym);
 		active_symbol_table = createSymbolTable();
 		addSymbol(active_symbol_table, procedure_sym);
-	} func_def_params START S2 END_PROCEDURE {
+		processing_procedure = 1;
+	} procedure_def_params START S2 END_PROCEDURE {
 		char* str = malloc(strlen($2) + strlen($4) + strlen($6) + 10);
 		$4 = str_replace($4, "\n", "");
 		$4 = str_replace($4, ";", "");
@@ -150,6 +154,7 @@ declaration :
 		sprintf(str, "\nvoid %s%s {%s\n%sreturn;\n}", $2, $4, $6, TAB);
 		removeSymbolTable(active_symbol_table);
 		active_symbol_table = global_symbol_table;
+		processing_procedure = 0;
 		$$ = str;
 	}
 	| base_type FUNCTION SYMBOL {
@@ -552,7 +557,7 @@ read_func :	READ LPAREN SYMBOL RPAREN {
 			sym = createSymbol(STRING_ARG, $3, yylineno);
 		}
 		char* str = malloc(strlen($3) + 20);
-		sprintf(str, "\nscanf(%s);", processSymbolForPrint(*sym), $3);
+		sprintf(str, "\nscanf(%s);", processSymbolForRead(*sym, processing_procedure));
 		$$ = str;
 	}
 	;
@@ -623,6 +628,28 @@ print_function_call : SYMBOL func_call_params {
 	}
 	;
 
+procedure_def_params : LPAREN RPAREN {
+		$$ = " ()";
+	}
+	| LPAREN procedure_def_args RPAREN {
+		char* str = malloc(strlen($2) + 3);
+		sprintf(str, " (%s)", $2);
+		$$ = str;
+	}
+	;
+
+procedure_def_args : symbol_definition {
+		$1 = str_replace($1, " ", "* ");
+		$$ = $1;
+	}
+	| symbol_definition COMMA procedure_def_args {
+		char* str = malloc(strlen($1) + strlen($3) + 5);
+		$1 = str_replace($1, " ", "* ");
+		sprintf(str, "%s, %s", $1, $3);
+		$$ = str;
+	}
+	;
+
 // ----------------------------------
 // Functions
 function_call : SYMBOL func_call_params {
@@ -636,8 +663,10 @@ function_call : SYMBOL func_call_params {
 				return 1;
 			}
 		}
-
 		char* str = malloc(strlen($1) + strlen($2) + 10);
+		if (sym != NULL && sym->arg_type == PROCEDURE_T) {
+			$2 = str_replace($2, " ", " &");
+		}
 		sprintf(str, "\n%s%s;", $1, $2);
 		$$ = str;
 	}
@@ -668,7 +697,7 @@ func_call_params : LPAREN RPAREN {
 	}
 	| LPAREN args RPAREN {
 		char* str = malloc(strlen($2) + 3);
-		sprintf(str, " (%s)", $2);
+		sprintf(str, "( %s)", $2);
 		$$ = str;
 	}
 	;

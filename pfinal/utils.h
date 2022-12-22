@@ -13,6 +13,7 @@ char* trimWhitespace(char *str);
 char* printHeaders();
 char* initMainSegment();
 char* processSymbolForPrint(symbol_t sym);
+char* processSymbolForRead(symbol_t sym, int not_include_ampersand);
 char* concat(char *s1, char *s2);
 char* str_replace(char *orig, char *rep, char *with);
 int checkOcurrences(char *s,char c);

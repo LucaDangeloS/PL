@@ -26,6 +26,8 @@ START
             RETURN fibonacciR(n - 1) + fibonacciR(n - 2)
         END_IF
     END_IF
+    /* This will never be reached, 
+    theorecally... */
     RETURN -1
 END_FUNCTION
 
@@ -45,10 +47,8 @@ START
     RETURN x * y
 END_FUNCTION
 
-PROCEDURE get_numbers()
+PROCEDURE get_numbers(num1:INTEGER, num2:INTEGER)
 START
-    num1: INTEGER
-    num2: INTEGER
     PRINT("Enter first number:")
     READ(num1)
     PRINT("Enter second number:")
@@ -71,10 +71,10 @@ WHILE (selection <> 'e') DO
 
     CASE selection:
         'a':
-            get_numbers()
+            get_numbers(num1, num2)
             PRINT("Result: ", add(num1, num2))
         'm':
-            get_numbers()
+            get_numbers(num1, num2)
             PRINT("Result: ", multiply(num1, num2))
         'i':
             PRINT("Enter a number:")

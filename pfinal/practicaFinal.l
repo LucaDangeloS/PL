@@ -16,7 +16,7 @@ simple_quote [']
 colon ":"
 semicolon [;]
 word [0-9a-zA-Z_]*
-
+unrestrictive_word ({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!"|":"|"."|",")*
 
 /* variables and assignation */
 SYMBOL          {letter}+{word}
@@ -53,9 +53,9 @@ LOGIC_T         (?i:BOOL)
 CHAR_T          (?i:CHAR)
 
 /* data types */
-INT             {digit}+
-REAL            {digit}+\.{digit}+
-STRING          {quote}({word}|{white_space}|{EQ}|{NEQ}|{COMMA}|"!"|":"|".")*{quote}
+INT             {MINUS}{0,1}{digit}+
+REAL            {MINUS}{0,1}{digit}+\.{digit}+
+STRING          {quote}{unrestrictive_word}{quote}
 LOGIC           (?i:TRUE)|(?i:FALSE)
 CHAR            {simple_quote}{letter}{simple_quote}
 
@@ -83,7 +83,7 @@ PRINT   (?i:PRINT)
 READ    (?i:READ)
 
 /* misc */
-COMMENT (\/\*)({word}|{white_space}|{sex})*(\*\/)
+COMMENT (\/\*)({unrestrictive_word}|{white_space}|{sex})*(\*\/)
 LPAREN [\(]
 RPAREN [\)]
 COMMA  [,]
@@ -117,7 +117,6 @@ COMMA  [,]
 {READ}          { return READ;}
 {ASSIGN}        { return ASSIGN;}
 {PLUS}          { return PLUS;}
-{MINUS}         { return MINUS;}
 {COMMENT}       { yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
 {MULT}          { return MULT;}
 {DIV}           { return DIV;}
@@ -137,6 +136,7 @@ COMMA  [,]
 {SYMBOL}        { yylval.valStr = strdup(yytext); return SYMBOL;}
 {INT}           { yylval.valInt = atoi(yytext); return INT;}
 {REAL}          { yylval.valFloat = atof(yytext); return REAL;}
+{MINUS}         { return MINUS;}
 {STRING}        { yytext[strlen(yytext)-1] = '\0'; yylval.valStr = strdup(yytext+1); return STRING;}
 {colon}         { return COLON;}
 {LPAREN}        { return LPAREN;}

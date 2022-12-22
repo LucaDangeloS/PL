@@ -98,13 +98,13 @@ char* initMainSegment() {
 }
 
 char* processSymbolForPrint(symbol_t sym) {
-    char* str = malloc(100);
+    char* str = malloc(20);
 
     switch (sym.arg_type) {
         case LOGIC_ARG:
             strcpy(str, sym.arg_name);
             strcat(str, " ? \"TRUE\" : \"FALSE\"");
-            break;
+            return str;
         case STRING_ARG:
             strcpy(str, "\"%s\", ");
             break;
@@ -118,11 +118,36 @@ char* processSymbolForPrint(symbol_t sym) {
             strcpy(str, "\"%f\", ");
             break;
     }
-    if (sym.arg_type != LOGIC_ARG) {
-        strcat(str, sym.arg_name);
-    }
+    strcat(str, sym.arg_name);
 
     return str;
+}
+
+char* processSymbolForRead(symbol_t sym, int not_include_ampersand) {
+    char* str = malloc(20);
+
+        switch (sym.arg_type) {
+            case LOGIC_ARG:
+                strcpy(str, sym.arg_name);
+                strcat(str, " ? \"TRUE\" : \"FALSE\"");
+                return str;
+            case STRING_ARG:
+                strcpy(str, "\"%s\", ");
+                break;
+            case CHAR_ARG:
+                strcpy(str, "\" %c\", ");
+                break;
+            case INT_ARG:
+                strcpy(str, "\"%d\", ");
+                break;
+            case FLOAT_ARG:
+                strcpy(str, "\"%f\", ");
+                break;
+        }
+        strcat(str, not_include_ampersand ? "" : "&");
+        strcat(str, sym.arg_name);
+
+        return str;
 }
 
 char* concat(char *s1, char *s2)
