@@ -137,6 +137,9 @@ El programa también cuenta con algunas flags de ejecución, estas son:
         (AVISO: es experimental y puede no generar código correcto).
     -h : Muestra la ayuda.
 
+También se puede y ejecutar el programa con el Makefile y las flags, por ejemplo: 
+    make run ARGS=sa
+
 Uno de los problemas más interesantes surge con el alcance de variables en lo que es la implementación de 
 los bucles for y definición de funciones/procedimientos. 
 Al igual que en código C, el alcance de la tabla de símbolos está limitada dentro de cada función/procedimiento 
