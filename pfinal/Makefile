@@ -8,7 +8,7 @@ PRUEBA = $(EXAMPLES_FOLDER)fromto.txt
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
 FIRST_ARG = $(strip $(word 2,$(MAKECMDGOALS)))
 OPEN_CODE =true
-all: debug run clean2
+all: run clean2
 
 compile:
 	flex $(FUENTE).l

@@ -5,15 +5,7 @@ char *boolToString(int i, int includeQuotes)
     char *str = malloc(sizeof(char) * 10);
     if (includeQuotes)
     {
-char *boolToString(int i, int includeQuotes)
-{
-    char *str = malloc(sizeof(char) * 10);
-    if (includeQuotes)
-    {
         sprintf(str, "\"%s\"", i ? "TRUE" : "FALSE");
-    }
-    else
-    {
     }
     else
     {
@@ -22,11 +14,7 @@ char *boolToString(int i, int includeQuotes)
     return str;
 }
 
-char *intToString(int i, int includeQuotes)
-{
-    char *str = malloc(sizeof(int) * 10);
-    if (includeQuotes)
-    {
+
 char *intToString(int i, int includeQuotes)
 {
     char *str = malloc(sizeof(int) * 10);
@@ -41,20 +29,13 @@ char *intToString(int i, int includeQuotes)
     return str;
 }
 
-char *floatToString(float f, int includeQuotes)
-{
-    char *str = malloc(sizeof(char) * 10);
-    if (includeQuotes)
-    {
+
 char *floatToString(float f, int includeQuotes)
 {
     char *str = malloc(sizeof(char) * 10);
     if (includeQuotes)
     {
         sprintf(str, "\"%f\"", f);
-    }
-    else
-    {
     }
     else
     {
