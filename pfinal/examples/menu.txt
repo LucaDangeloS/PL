@@ -1,4 +1,5 @@
 INTEGER FUNCTION fibonacciI(n:INTEGER)
+START
     current: INTEGER
     next: INTEGER
     current <- 0
@@ -16,9 +17,10 @@ END_FUNCTION
 
 
 INTEGER FUNCTION fibonacciR(n:INTEGER)
-    IF n = 0 THEN
+START
+    IF (n = 0) THEN
         RETURN 0
-    ELSE IF n = 1 THEN
+    ELSE IF (n = 1) THEN
         RETURN 1
     ELSE
         RETURN fibonacci(n - 1) + fibonacci(n - 2)
@@ -27,16 +29,19 @@ END_FUNCTION
 
 
 INTEGER FUNCTION add(x:INTEGER, y:INTEGER)
+START
     RETURN x + y
 END_FUNCTION
 
 
 INTEGER FUNCTION modulus(x:INTEGER, y:INTEGER)
+START
     RETURN x MOD y
 END_FUNCTION
 
 
 PROCEDURE get_numbers()
+START
   PRINT("Enter first number:")
   READ(num1)
   PRINT("Enter second number:")

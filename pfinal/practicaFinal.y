@@ -36,7 +36,7 @@ int flip_control_auto_create_vars = 0;
 
 /* variables and assignation */
 %token <valStr> ASSIGN SYMBOL
-
+%type <valStr> assignation symbol symbol_definition
 /* basic flux control */
 /* While loop */
 %token <valStr> WHILE DO END_WHILE
@@ -46,9 +46,10 @@ int flip_control_auto_create_vars = 0;
 %token <valStr> FROM TO END_FOR
 /* Switch*/
 %token <valStr> CASE DEFAULT END_CASE
+%type <valStr> switch_value switch_case_body case_value
 /* functions */
 %token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE END_FUNCTION 
-
+%type <valStr> function_call func_call_params arg args func_declarations ret_sttm procedure_call declaration func_def_params def_args
 /* data types definitions */
 %token <valStr> INT_T REAL_T STRING_T LOGIC_T CHAR_T
 
@@ -58,23 +59,21 @@ int flip_control_auto_create_vars = 0;
 %token <valStr> STRING
 %token <valChar> CHAR
 %token <valBool> LOGIC
-
+%type <valInt> base_type
+%type <valStr> atomic numeric_atomic numeric_expression wrapped_conditional
 /* basic math */
 %token <valStr> PLUS MINUS MULT DIV MOD POW
 
 /* basic logic */
 %token <valStr> EQ NEQ GT LT GTEQ LTEQ AND OR NOT
+%type <valStr> conditional
 
 /* basic I/O */
 %token <valStr> PRINT READ
-
+%type <valStr> print_func print_args print_arg read_func
 /* misc */
 %token <valStr> COMMENT COMMA COLON LPAREN RPAREN
-
-%type <valInt> base_type
-%type <valStr> print_args print_arg assignation read_func function_call ret_sttm case_value declaration func_def_params def_args
-%type <valStr> base_term S2 atomic func_call_params print_func symbol_definition S1 arg args procedure_call func_declarations
-%type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional switch_value switch_case_body
+%type <valStr> S1 S2 base_term 
 
 %start S
 %nonassoc LT LTEQ GT GTEQ EQ NEQ
