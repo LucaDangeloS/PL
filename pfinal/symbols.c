@@ -64,46 +64,49 @@ symbol_t* getSymbol(symbol_table_t* table, char* name) {
 }
 
 void removeSymbol(symbol_table_t* table, char* name) {
-    // remove the last symbol found in the table TODO
+    // Check if the symbol table is empty
     if (table == NULL) {
         return;
     }
+
     symbol_table_t* prev = NULL;
-    while (table->next != NULL) {
-        if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
-            if (prev == NULL) {
-                table->symbol = NULL;
-                return;
-            }
-            prev->next = table->next;
-            free(table);
-            return;
+    symbol_table_t* curr = table;
+    symbol_table_t* lastMatched = NULL;
+
+    // Iterate through the symbol table
+    while (curr != NULL) {
+        // Check if the current element has the matching name
+        if (strcmp(curr->symbol->arg_name, name) == 0) {
+            // Save a reference to the last matched element
+            lastMatched = curr;
+            prev = curr;
         }
-        prev = table;
-        table = getNext(table);
+        curr = getNext(curr);
     }
-    if (table->symbol != NULL && strcmp(table->symbol->arg_name, name) == 0) {
-        if (prev == NULL) {
-            table->symbol = NULL;
-            return;
+
+    // Remove the last matched element
+    if (lastMatched != NULL) {
+        if (prev == NULL) { // If the element to remove is the first one
+            table = getNext(lastMatched);
+        } else {
+            prev->next = getNext(lastMatched);
         }
-        prev->next = table->next;
-        free(table);
-        return;
+        free(lastMatched->symbol);
+        free(lastMatched);
     }
 }
 
+
 void deleteSymbolTable(symbol_table_t* table) {
-    if (table == NULL) {
-        return;
+    symbol_table_t* curr = table;
+    symbol_table_t* next;
+
+    while (curr != NULL) {
+        next = getNext(curr);
+        free(curr->symbol);
+        free(curr);
+        curr = next;
     }
-    struct symbol_table* tmp;
-    while (table != NULL) {
-        tmp = table;
-        table = getNext(table);
-        free(tmp);
-    }
-    free(table);
 }
 
 symbol_table_t* getNext(symbol_table_t* table) {

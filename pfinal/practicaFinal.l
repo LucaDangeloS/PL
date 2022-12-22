@@ -32,7 +32,7 @@ ELSE            (?i:ELSE)
 END_IF          (?i:END_IF)
 FROM            (?i:FROM)
 TO              (?i:TO)
-END_FOR         (?i:END_FOR)
+END_FROM         (?i:END_FROM)
 RETURN          (?i:RETURN)
 CASE            (?i:CASE)
 END_CASE        (?i:END_CASE)
@@ -98,7 +98,7 @@ COMMA  [,]
 {END_IF}        { return END_IF;}
 {FROM}          { return FROM;}
 {TO}            { return TO;}
-{END_FOR}       { return END_FOR;}
+{END_FROM}       { return END_FROM;}
 {CASE}          { return CASE;}
 {END_CASE}      { return END_CASE;}
 {DEFAULT}       { return DEFAULT;}
@@ -143,7 +143,6 @@ COMMA  [,]
 {RPAREN}        { return RPAREN;}
 {COMMA}         { return COMMA;}
 {tilde_letter}  {}
-EOF             { return 0; }
 \n              { yylineno++; }
 .               {}
 %%

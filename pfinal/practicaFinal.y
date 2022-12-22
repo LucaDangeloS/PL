@@ -19,9 +19,10 @@ symbol_table_t* active_symbol_table;
 symbol_table_t* global_symbol_table;
 int flag_not_created_vars = 1;
 int stop_on_error = 0;
-int auto_create_vars = 1;
+int auto_create_vars = 0;
 int missed_last_var = 0;
 int flip_control_auto_create_vars = 0;
+char* last_var_name;
 %}
 
 %union {
@@ -43,7 +44,7 @@ int flip_control_auto_create_vars = 0;
 /* Conditional flow */
 %token <valStr> IF THEN ELSE END_IF
 /* For loop */
-%token <valStr> FROM TO END_FOR
+%token <valStr> FROM TO END_FROM
 /* Switch*/
 %token <valStr> CASE DEFAULT END_CASE
 %type <valStr> switch_value switch_case_body case_value
@@ -75,6 +76,8 @@ int flip_control_auto_create_vars = 0;
 %token <valStr> COMMENT COMMA COLON LPAREN RPAREN
 %type <valStr> S1 S2 base_term 
 
+%type <valSymbol> print_function_call
+
 %start S
 %nonassoc LT LTEQ GT GTEQ EQ NEQ
 %left PLUS MINUS
@@ -83,18 +86,13 @@ int flip_control_auto_create_vars = 0;
 %%
 
 S : S1 {
-	char* mainSegment = malloc(strlen($1) + 100);
+	
 	char* headers = printHeaders();
 	char* finalStr;
-	char returnSt[18];
-	sprintf(returnSt, "\n%sreturn 0;\n", TAB);	
-
-	sprintf(mainSegment, "%s%s", initMainSegment(), $1);
-	mainSegment = str_replace(mainSegment, "\n", TAB);
-	finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen(mainSegment) + 100);
-	sprintf(finalStr , "%s%s\n%s", headers, methodSignatures, mainSegment);
-	strcat(finalStr , returnSt);
-	strcat(finalStr , "}\n\0");
+	
+	finalStr = malloc(strlen(headers) + strlen(methodSignatures) + strlen($1) + 100);
+	sprintf(finalStr, "%s%s%s", headers, methodSignatures, $1);
+	
 	printf("%s", finalStr);
 	free($1);
 }
@@ -102,16 +100,32 @@ S : S1 {
 
 S1 : S2 func_declarations {
 		char* str = malloc(strlen($1) + strlen($2) + 2);
-		sprintf(str, "%s%s", $1, $2);
+		char* mainSegment = malloc(strlen($1) + 20);
+		char returnSt[25];
+		sprintf(returnSt, "\n%sreturn 0;}\n", TAB);	
+		$1 = str_replace($1, "\n", TAB);
+		sprintf(mainSegment, "%s%s%s", initMainSegment(), $1, returnSt);
+		sprintf(str, "%s%s", $2, mainSegment);
 		$$ = str;
 	}
 	| func_declarations S2 {
 		char* str = malloc(strlen($1) + strlen($2) + 2);
-		sprintf(str, "%s%s", $1, $2);
+		char* mainSegment = malloc(strlen($2) + 20);
+		char returnSt[25];
+		sprintf(returnSt, "\n%sreturn 0;\n}", TAB);	
+		$2 = str_replace($2, "\n", TAB);
+		sprintf(mainSegment, "%s%s%s", initMainSegment(), $2, returnSt);
+		sprintf(str, "%s\n%s\n", $1, mainSegment);
 		$$ = str;
 	}
 	| S2 {
-		$$ = $1;
+		char* str = malloc(strlen($1) + 2);
+		char* mainSegment = malloc(strlen($1) + 20);
+		char returnSt[25];
+		sprintf(returnSt, "\n%sreturn 0;\n}", TAB);	
+		$1 = str_replace($1, "\n", TAB);
+		sprintf(mainSegment, "%s%s%s\n", initMainSegment(), $1, returnSt);
+		$$ = mainSegment;
 	}
 ;
 
@@ -128,7 +142,7 @@ func_declarations :
 declaration : 
 	PROCEDURE SYMBOL {
 		symbol_t* procedure_sym = createSymbol(PROCEDURE_T, $2, yylineno);
-		addSymbol(active_symbol_table, procedure_sym);
+		// addSymbol(active_symbol_table, procedure_sym);
 		// active_symbol_table = createSymbolTable();
 	} func_def_params START S2 END_PROCEDURE {
 		char* str = malloc(strlen($2) + strlen($4) + strlen($6) + 10);
@@ -142,7 +156,7 @@ declaration :
 	}
 	| base_type FUNCTION SYMBOL {
 		symbol_t* procedure_sym = createSymbol($1, $3, yylineno);
-		addSymbol(active_symbol_table, procedure_sym);
+		// addSymbol(active_symbol_table, procedure_sym);
 		// active_symbol_table = createSymbolTable();
 	} func_def_params START S2 ret_sttm END_FUNCTION {
 		char* str = malloc(sizeof($1) + strlen($3) + strlen($5) + strlen($7) + strlen($8) + 10);
@@ -158,6 +172,8 @@ declaration :
 
 ret_sttm : RETURN atomic {
 		char* str = malloc(strlen($2) + 10);
+		$2 = str_replace($2, ";", "");
+		$2 = str_replace($2, "\n", "");
 		sprintf(str, "%sreturn %s;\n", TAB, $2);
 		$$ = str;
 	}
@@ -191,6 +207,9 @@ base_term : function_call {
 		$$ = $1;
 	}
 	| symbol_definition {
+		$$ = $1;
+	}
+	| ret_sttm {
 		$$ = $1;
 	}
 	| IF wrapped_conditional THEN S2 ELSE S2 END_IF {
@@ -237,9 +256,10 @@ base_term : function_call {
 		$5 = str_replace($5, "\n", "");
 		
 		// Parse assignation to build the for loop and look up the variable name
+		char* tmp = $5;
 		char** tokenizedAssignation = parseAssignation($3);
 		char* varName = tokenizedAssignation[0];
-		yylval.valStr = varName;
+		last_var_name = varName;
 		trimWhitespace(varName);
 		symbol_t* sym = getSymbol(active_symbol_table, varName);
 
@@ -255,11 +275,11 @@ base_term : function_call {
 			mapArgTypeToString(sym->arg_type), varName, tokenizedAssignation[1]);
 		$3 = newAssignation;
 
-	} S2 END_FOR {
+	} S2 END_FROM {
 		char* str = malloc(strlen($3) + strlen($5) + strlen($8) + checkOcurrences($8, '\n') + 100);
 		$8 = str_replace($8, "\n", TAB);
-		sprintf(str, "\nfor (%s %s < %s; %s++) {%s\n}", $3, yylval.valStr, $5, yylval.valStr, $8);
-		removeSymbol(active_symbol_table, yylval.valStr);
+		sprintf(str, "\nfor (%s %s < %s; %s++) {%s\n}", $3, last_var_name, $5, last_var_name, $8);
+		removeSymbol(active_symbol_table, last_var_name);
 		$$ = str;
 	}
 	| CASE switch_value switch_case_body END_CASE {
@@ -372,12 +392,12 @@ numeric_expression: numeric_atomic {
 	}
 	| numeric_expression POW numeric_expression {
 		char* str = malloc(strlen($1) + strlen($3) + 10);
-		sprintf(str, "pow(%s, %s);", $1, $3);
+		sprintf(str, "pow(%s, %s)", $1, $3);
 		$$ = str;
 	}
 	| numeric_expression MOD numeric_expression {
 		char* str = malloc(strlen($1) + strlen($3) + 10);
-		sprintf(str, "fmod(%s, %s);", $1, $3);
+		sprintf(str, "%s %% %s", $1, $3);
 		$$ = str;
 	}
 	;
@@ -569,12 +589,47 @@ print_arg : STRING {
 		}
 		$$ = processSymbolForPrint(*sym);
 	}
+	| print_function_call {
+		char* str = malloc(strlen($1->arg_name) + 15);
+	 	sprintf(str, "%s%s", processSymbolForPrint(*$1), yylval.valStr);	
+		$$ = str;	
+	}
+	;
+
+print_function_call : SYMBOL func_call_params {
+		// Check if function exists
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			char err[100];
+			sprintf(err, "ERROR: Function '%s' not defined in line %d", $1, yylineno);
+			yyerror(err);
+			sym = createSymbol(INT_ARG, $1, yylineno);
+			if (stop_on_error) {
+				return 1;
+			}
+		}
+		yylval.valStr = $2;
+		$$ = sym;
+	}
 	;
 
 // ----------------------------------
 // Functions
 function_call : SYMBOL func_call_params {
-		$$ = $2;
+		// Check if function exists
+		symbol_t *sym = getSymbol(active_symbol_table, $1);
+		if (sym == NULL) {
+			char err[100];
+			sprintf(err, "ERROR: Function '%s' not defined in line %d", $1, yylineno);
+			yyerror(err);
+			if (stop_on_error) {
+				return 1;
+			}
+		}
+
+		char* str = malloc(strlen($1) + strlen($2) + 10);
+		sprintf(str, "\n%s%s;", $1, $2);
+		$$ = str;
 	}
 	;
 
@@ -618,15 +673,8 @@ args : arg {
 	}
 	;
 
-arg : base_type SYMBOL {
-		symbol_t *sym = getSymbol(active_symbol_table, $2);
-		char* str = malloc(sizeof(int) + strlen($2) + 2);
-		
-		if (sym == NULL) {
-			sym = createSymbol($1, $2, yylineno);
-		}
-		sprintf(str, "%s %s", argTypeToString($1) , processSymbolForPrint(*sym));
-		$$ = str;
+arg : atomic {
+		$$ = $1;
 	}
 	;
 // ----------------------------------
@@ -777,7 +825,6 @@ int main(int argc, char *argv[]) {
 			break;
 		default: printf("ERROR: Demasiados argumentos.\nSintaxis: %s [-isah] [fichero_entrada]\n\n", argv[0]);
 	}
-	deleteSymbolTable(active_symbol_table);
 	return 0;
 }
 

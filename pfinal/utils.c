@@ -212,11 +212,11 @@ char** parseAssignation(char* str) {
     // [0] = i
     // [1] = x
     char** tokens = malloc(sizeof(char*)*2);
-    char* token = strtok(str, "<-");
+    char* token = strtok(str, "=");
     int i = 0;
     while (token != NULL) {
         tokens[i] = token;
-        token = strtok(NULL, " = ");
+        token = strtok(NULL, "=");
         i++;
     }
     return tokens;
