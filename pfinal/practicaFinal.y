@@ -39,7 +39,8 @@ int* flag_autocreate_vars = 1;
 %token <valStr> IF THEN ELSE END_IF
 /* For loop */
 %token <valStr> FROM TO END_FOR
-
+/* Switch*/
+%token <valStr> CASE DEFAULT END_CASE
 /* functions */
 %token <valStr> PROCEDURE FUNCTION START RETURN END_PROCEDURE END_FUNCTION 
 
@@ -69,7 +70,7 @@ int* flag_autocreate_vars = 1;
 %type <valInt> base_type
 %type <valStr> print_args print_arg assignation read_func function_call procedure_call
 %type <valStr> base_term S1 atomic func_call_params print_func symbol_definition numeric_symbol
-%type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional
+%type <valStr> conditional symbol numeric_atomic numeric_expression wrapped_conditional switch_value switch_case_body
 
 %start S
 %nonassoc LT LTEQ GT GTEQ EQ NEQ
@@ -186,8 +187,54 @@ base_term : procedure_call {
 		removeSymbol(active_symbol_table, yylval.valStr);
 		$$ = str;
 	}
+	|CASE switch_value switch_case_body END_CASE {
+		char* str = malloc(strlen($2) + strlen($3) + checkOcurrences($3, '\n') + 100);
+		$3 = str_replace($3, "\n", TAB);
+		sprintf(str, "\nswitch (%s) {%s\n}", $2, $3);
+		$$ = str;
+	}
 	;
+switch_value: 
+	INT COLON{
+		$$ = intToString($1, 0);
+	}
+	| CHAR COLON{
+		$$ = charToString($1, 2);
+	}
+	| numeric_symbol COLON{
+		$$ = $1;
+	}
+	;
+/* v: INTEGER
+v <- 1
+CASE v:
+    1: v <- v + 1
+    2: v <- v * 2
+    DEFAULT: v <- 5
+END_CASE */
+/* PRINT(V) */
+switch_case_body: 
+	switch_value S1  {
+		char* str = malloc(strlen($2) + 25);
+		$2 = str_replace($2, "\n", TAB);
 
+		sprintf(str, "\ncase %s: \n{\n%s%sbreak;\n}", $1, $2,TAB);
+		$$ = str;
+  }
+  | switch_value S1 switch_case_body {
+		char* str = malloc(strlen($2) + strlen($3) + 25);
+		$2 = str_replace($2, "\n", TAB);
+
+		sprintf(str, "\ncase %s: {%s%sbreak;\n} %s", $1, $2,TAB, $3);
+		$$ = str;
+  }
+  | DEFAULT COLON S1 {
+		char* str = malloc(strlen($3) + 25);
+		$3 = str_replace($3, "\n", TAB);
+		sprintf(str, "\ndefault: {%s%sbreak;\n}", $3,TAB);
+		$$ = str;
+  }
+  |
 wrapped_conditional : LPAREN conditional RPAREN {
 		$$ = $2;
 	}

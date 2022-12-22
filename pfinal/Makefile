@@ -8,7 +8,7 @@ PRUEBA = $(EXAMPLES_FOLDER)fromto.txt
 TEST_FILES = $(wildcard $(EXAMPLES_FOLDER)*.txt)
 FIRST_ARG = $(strip $(word 2,$(MAKECMDGOALS)))
 OPEN_CODE =true
-all: compile run clean2
+all: debug run clean2
 
 compile:
 	flex $(FUENTE).l
@@ -16,11 +16,10 @@ compile:
 	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(UTILS).c $(SYMBOLS).c -$(LIB) -ly
 
 debug:
-	flex  $(FUENTE).l
-	bison -t --debug --o $(FUENTE).tab.c $(FUENTE).y -yd -Wcounterexamples
+	flex -d $(FUENTE).l
+	bison --verbose -d -t --o $(FUENTE).tab.c $(FUENTE).y -yd -Wcounterexamples
 	gcc -o $(FUENTE) lex.yy.c $(FUENTE).tab.c $(UTILS).c $(SYMBOLS).c -$(LIB) -ly -g
 	gdb $(FUENTE)
-	
 run:
 	./$(FUENTE) < $(PRUEBA)
 
@@ -28,12 +27,12 @@ run2:
 	./$(FUENTE) $(PRUEBA)
 
 clean:
-	rm $(FUENTE) lex.yy.c $(FUENTE).tab.c $(FUENTE).tab.h
+	rm $(FUENTE) lex.yy.c $(FUENTE).tab.c $(FUENTE).tab.h $(FUENTE).output
 
 clean2:
-	rm lex.yy.c $(FUENTE).tab.c $(FUENTE).tab.h
+	rm lex.yy.c $(FUENTE).tab.c $(FUENTE).tab.h $(FUENTE).output
 
-test:
+test: debug
 	echo -e "Testing file $(FIRST_ARG) \n"; \
 	mkdir -p $(COMPILED_FOLDER);
 	./$(FUENTE) < $(EXAMPLES_FOLDER)$(FIRST_ARG) 
