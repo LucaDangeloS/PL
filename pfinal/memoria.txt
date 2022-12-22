@@ -1,10 +1,10 @@
 Luca D'angelo Sabin
 
-Esta práctica consiste en el desarrollo de un compilador de pseudocódigo a C utilizando Flex y Bison. El objetivo principal es 
+  Esta práctica consiste en el desarrollo de un compilador de pseudocódigo a C utilizando Flex y Bison. El objetivo principal es 
 implementar un analizador léxico y sintáctico para una variedad de pseudocódigo basada en la enseñada en el Grado de Ingeniería Informática 
 de la Universidad de Vigo, que a su vez está basado en pseudocódigo de Pascal. La sintaxis está traducida 
-al inglés y contiene ciertas modificaciones para adecuarse mejor a las necesidades de la práctica y poder gestionar de forma más flexible 
-los errores de sintaxis y léxicos durante el análisis. En seguida se detalla una pequeña lista de las modificaciones realizadas:
+al inglés y contiene ciertas modificaciones para adecuarse mejor a las necesidades de la práctica y poder gestionar de forma más sencilla
+la sintaxis. En seguida se detalla una pequeña lista de las modificaciones realizadas:
 
 - Se quitó la restricción de que todas las variables tuviesen que ser declaradas al principio del programa.
 - Se descartó los tipos REGISTRO, los ARRAYS y los punteros explícitos.
@@ -19,10 +19,10 @@ El pseudocódigo de entrada también sigue una serie de reglas:
 - Las funciones y procedimientos delcarados solo están visibles para el escope de las posteriores declaraciones y el main.
 - La sección de main (código fuera de funciones y procedimientos) es obligatoria.
 
-Antes de nada, se debe tener en cuenta que el pseudocódigo no es un lenguaje de programación, sino un lenguaje de especificación, por lo que 
+  Antes de nada, se debe tener en cuenta que el pseudocódigo no es un lenguaje de programación, sino un lenguaje de especificación, por lo que 
 no hacen comprobaciones exhaustivas que haría un compilador y la lógica y control de variables se tiene que hacer cargo el usuario.
-Las comprobaciones básicas que hacen son de alcance de variables (mediante tablas de símbolos) y contados casos de comprobación de tipos (con strings y bools).
-Depués se detallará cómo se realiza la comprobación de alcance de variables y su funcionamiento.
+Con todo sí se incluye un control de errores sencillo, contando con comprobaciones básicas de alcance de variables (mediante tablas de símbolos) 
+y algunas comprobaciones de tipos (solamente con strings y bools). Depués se detallará cómo se realiza la comprobación de alcance de variables y su funcionamiento.
 
 En seguida se detallan las estruturas definidas para el pseudocódigo, con su correspondiente sintaxis en C ("sintaxis en pseudocódigo" : "sintaxis en C"):
 
@@ -116,20 +116,20 @@ También se incluyen dos funciones built-in para leer y escribir por pantalla, r
     Los argumentos de WRITE son atómicos, por lo que no se le pueden pasar expresiones (pero sí llamadas a funciones)
 
 
-Los ficheros que componen el proyecto son "practicaFinal.l", que contiene la definición del analizador léxico utilizando Flex, 
+  Los ficheros que componen el proyecto son "practicaFinal.l", que contiene la definición del analizador léxico utilizando Flex, 
 y "practicaFinal.y", que contiene la definición del analizador sintáctico utilizando Bison (YACC). 
 Además, se incluyen ficheros de cabecera y archivos de código fuente adicionales, "utils.h" y "utils.c" y "symbols.h" y "symbols.c", 
 que contienen funciones de utilidad y para manejar la table de símbolos, respectivamente.
 
-Para compilar y ejecutar el compilador se puede utilizar el comando "make run" para generar un ejecutable del compilador que 
+  Para compilar y ejecutar el compilador se puede utilizar el comando "make run" para generar un ejecutable del compilador que 
 luego se llamará con un archivo llamado menu.txt que contiene una demostración de algunas de las funcionalidades implementadas 
 en el compilador. También se puede llamar al ejecutable pasando como primer argumento un fichero que contenga pseudocódigo 
 para que sea compilado, y opcionalmente un segundo argumento en el que será el fcihero donde se guardará el output del programa.
 
-El analizador léxico se encarga de dividir el código de entrada en "tokens" o "palabras clave", que son utilizadas por el analizador 
-sintáctico para verificar que el código siga la gramática correctamente. Si se encuentra un error de sintaxis, el analizador sintáctico 
-genera un mensaje de error y se continúa la ejecución del compilador. Aviso: Si la estructura sintáctica es la que falla no se mencionará cuál es el error 
-explicitamente. 
+  El analizador léxico se encarga de dividir el código de entrada en "tokens", que son utilizados por el analizador 
+sintáctico para verificar que el código siga la gramática correctamente. Infelizmente debido a la complejidad de la gramática 
+cuando el analizador sintáctico encuentra un error no es capaz de producir un mensaje de error que permita saber exactamente qué es lo 
+que falla.
 
 El programa también cuenta con algunas flags de ejecución, estas son:
     -s : Hace que se pare la ejecuión en caso de detección de error en el manejo de variables.
@@ -142,15 +142,19 @@ También se puede y ejecutar el programa con el Makefile cambiando los parámetr
 FICHERO_DE_PRUEBA y OUTPUT del Makefile, y añadiendo las flags oportunas por ejemplo:
     make run ARGS=-sa
 
-por defecto el output se guarda en "output.c".
+por defecto el output se guarda en un .c dentro de 'examples/compiled/' con el mismo nombre del fichero de prueba ejecutado.
 
-Uno de los problemas más interesantes surge con el alcance de variables en lo que es la implementación de 
+  Uno de los problemas más interesantes surge con el alcance de variables en lo que es la implementación de 
 los bucles for y definición de funciones/procedimientos. 
 Al igual que en código C, el alcance de la tabla de símbolos está limitada dentro de cada función/procedimiento.
 Para esto, se hace un 'swapping' de la tabla de símbolo activa, permitiendo la detección de variables no definidas previamente.
-Lo mismo ocurre para los bucles for. Si la varaible de control de un bucle for no ha sido definida previamente, esta es declada 
+Lo mismo ocurre para los bucles for. Si la variable de control de un bucle for no ha sido definida previamente, esta es declada 
 automaticamente en el scope del bucle for, y borrada del escope una vez terminado el bucle.
 
+  Para la feature experimental de autodeclaración de variables se infiere el tipo de la variable a partir de la expresión que se le asigna,
+luego se crea una entrada en la tabla de símbolos, y se añade la declaración de la variable justo antes del código de asignación generado.
+Es experimental porque la variable no es declarada automaticamente cuando su primera aparición es en forma de parámetro o algo que no sea una asignación, 
+pues no es tan fácil inferir su tipo en esos casos.
 
 Por último, se incluye una carpeta de pruebas llamada "examples", en la que se escribieron pruebas modulares para cada 
 funcionalidad del compilador, y también se incluye un fichero "menu.txt" en el que se genera un programa que hace uso de todas 
