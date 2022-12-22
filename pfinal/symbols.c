@@ -71,6 +71,7 @@ void removeSymbol(symbol_table_t* table, char* name) {
     }
 
     symbol_table_t* prev = NULL;
+    symbol_table_t* tmp = NULL;
     symbol_table_t* curr = table;
     symbol_table_t* lastMatched = NULL;
 
@@ -80,20 +81,22 @@ void removeSymbol(symbol_table_t* table, char* name) {
         if (strcmp(curr->symbol->arg_name, name) == 0) {
             // Save a reference to the last matched element
             lastMatched = curr;
-            prev = curr;
+            prev = tmp;
         }
+        tmp = curr;
         curr = curr->next;
     }
 
     // Remove the last matched element
     if (lastMatched != NULL) {
-        if (prev == NULL) { // If the element to remove is the first one
-            table = lastMatched->next;
+        if (lastMatched->next == NULL) {
+            prev->next = NULL;
         } else {
-            prev->next = lastMatched->next;
-        }
-        free(lastMatched->symbol);
-        free(lastMatched);
+            lastMatched->symbol = lastMatched->next->symbol;
+            tmp = lastMatched->next;
+            lastMatched->next = lastMatched->next->next;
+            free(tmp);
+       }
     }
 }
 

@@ -1,6 +1,6 @@
 VAR1 : INTEGER/* this is a comment */
 VAR1 <- 1
-/* Now
-a multiline
-comment */
+/* This is a comment */
+/* They usually were multiline */
+/* But ended up abandoning trhe idea */
 PRINT(VAR1)

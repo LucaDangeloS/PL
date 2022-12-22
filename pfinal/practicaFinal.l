@@ -83,7 +83,7 @@ PRINT   (?i:PRINT)
 READ    (?i:READ)
 
 /* misc */
-COMMENT (\/\*)({unrestrictive_word}|{white_space}|{sex})*(\*\/)
+COMMENT (\/\*)({unrestrictive_word}|{white_space})*(\*\/)
 LPAREN [\(]
 RPAREN [\)]
 COMMA  [,]
@@ -117,7 +117,7 @@ COMMA  [,]
 {READ}          { return READ;}
 {ASSIGN}        { return ASSIGN;}
 {PLUS}          { return PLUS;}
-{COMMENT}       { yylineno+=checkOcurrences(yytext,'\n'); yylval.valStr = strdup(yytext); return COMMENT;}
+{COMMENT}       { yylval.valStr = strdup(yytext); return COMMENT;}
 {MULT}          { return MULT;}
 {DIV}           { return DIV;}
 {MOD}           { return MOD;}
