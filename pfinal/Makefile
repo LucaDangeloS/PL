@@ -6,7 +6,7 @@ EXAMPLES_FOLDER = examples/
 COMPILED_OUTPUT = $(EXAMPLES_FOLDER)compiled/
 
 # Cambiar en funcion del ejemplo que se quiera probar
-FICHERO_DE_PRUEBA = menu
+FICHERO_DE_PRUEBA = symbols
 
 OUTPUT = $(FICHERO_DE_PRUEBA)
 PRUEBA = $(EXAMPLES_FOLDER)$(FICHERO_DE_PRUEBA).txt

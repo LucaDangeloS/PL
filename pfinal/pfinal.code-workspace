@@ -29,7 +29,8 @@
 			"algorithm": "c",
 			"stdlib.h": "c",
 			"string.h": "c",
-			"istream": "c"
+			"istream": "c",
+			"math.h": "c"
 		}
 	}
 }

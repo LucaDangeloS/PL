@@ -39,7 +39,7 @@ char* last_var_name;
 
 /* variables and assignation */
 %token <valStr> ASSIGN SYMBOL
-%type <valStr> assignation symbol symbol_definition
+%type <valStr> assignation symbol symbol_declaration
 /* basic flux control */
 /* While loop */
 %token <valStr> WHILE DO END_WHILE
@@ -223,7 +223,7 @@ base_term : function_call {
 	| assignation {
 		$$ = $1;
 	}
-	| symbol_definition {
+	| symbol_declaration {
 		$$ = $1;
 	}
 	| ret_sttm {
@@ -421,7 +421,7 @@ numeric_expression: numeric_atomic {
 
 
 // Symbols and assignations
-symbol_definition : SYMBOL COLON base_type {
+symbol_declaration : SYMBOL COLON base_type {
 		char* str = malloc(strlen($1) + 15);
 		symbol_t* sym = createSymbol($3, $1, yylineno);
 		symbol_t* sym2 = getSymbol(active_symbol_table, $1);
@@ -429,7 +429,7 @@ symbol_definition : SYMBOL COLON base_type {
 			char err[100];
 			sprintf(err, "WARNING: Symbol '%s' in line %d has already been declared previously in line %d", $1, yylineno, sym2->line);
 			yyerror(err);
-		} else {
+		} else if (sym2 == NULL) {
 			addSymbol(active_symbol_table, sym);
 		}
 		sprintf(str, "\n%s %s;", mapArgTypeToString($3), $1);
@@ -454,9 +454,12 @@ assignation : symbol ASSIGN STRING {
 		}
 
 		if (auto_create_vars && missed_last_var) {
-			sprintf(str, "\nchar* %s = malloc(%d + 1);", $1, strlen($3));
-			missed_last_var = 0;
+			str = realloc(str, strlen($1) + strlen($3) * 2 + 70);
+			sym = createSymbol(STRING_ARG, $1, yylineno);
+			addSymbol(active_symbol_table, sym);
+			sprintf(str, "\nchar* %s = malloc(strlen(\"%s\") + 1);", $1, $3);
 		}
+		missed_last_var = 0;
 
 		if (warn_about_vars && sym != NULL && sym->arg_type != STRING_ARG) {
 			char err[100];
@@ -470,7 +473,7 @@ assignation : symbol ASSIGN STRING {
 	}
 	| symbol ASSIGN LOGIC {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		char* str = malloc(strlen($1) + sizeof($3) + 20);
+		char* str = malloc(strlen($1) + sizeof($3) + 8);
 		int offset = 0;
 
 		if (warn_about_vars && !auto_create_vars && sym == NULL && warn_about_vars) {
@@ -484,9 +487,12 @@ assignation : symbol ASSIGN STRING {
 		}
 
 		if (auto_create_vars && missed_last_var) {
+			str = realloc(str, strlen($1)*2 + sizeof($3) + 20);
+			sym = createSymbol(LOGIC_ARG, $1, yylineno);
+			addSymbol(active_symbol_table, sym);
 			sprintf(str, "\nint %s;", $1);
-			missed_last_var = 0;
 		}
+		missed_last_var = 0;
 
 		if (warn_about_vars && sym != NULL && sym->arg_type != LOGIC_ARG) {
 			char err[100];
@@ -504,7 +510,7 @@ assignation : symbol ASSIGN STRING {
 	}
 	| symbol ASSIGN atomic {
 		symbol_t* sym = getSymbol(active_symbol_table, $1);
-		char* str = malloc(strlen($1) + strlen($3) + 10);
+		char* str = malloc(strlen($1) + strlen($3) + 20);
 		int offset = 0;
 
 		if (!auto_create_vars && sym == NULL && warn_about_vars) {
@@ -519,10 +525,26 @@ assignation : symbol ASSIGN STRING {
 
 		if (auto_create_vars && missed_last_var) {
 			// get symbol type
-
-			sprintf(str, "\n%s%s %s;", processing_procedure ? "*" : "", $1);
-			missed_last_var = 0;
+			str = realloc(str, (strlen($1) + strlen($3) + 20) * 2);
+			sym = getSymbol(active_symbol_table, $3);
+			ARG_T arg_type;
+			if (sym != NULL) {
+				arg_type = sym->arg_type;
+				switch (arg_type) {
+					STRING_ARG:
+						sprintf(str, "\nchar* %s = malloc(strlen(%s) + 1);", $1, $3);
+						break;
+					default:
+						sprintf(str, "\n%s %s;", mapArgTypeToString(arg_type), $1);
+				}
+			} else {
+				arg_type = infereTypeIntFloatChar($3);
+				sprintf(str, "\n%s %s;", mapArgTypeToString(arg_type) , $1);
+			}
+			sym = createSymbol(arg_type, $1, yylineno);
+			addSymbol(active_symbol_table, sym);
 		}
+		missed_last_var = 0;
 
 		// Checking for errors here would be more difficult due to the lack of type information
 		offset = strlen(str);
@@ -640,11 +662,11 @@ procedure_def_params : LPAREN RPAREN {
 	}
 	;
 
-procedure_def_args : symbol_definition {
+procedure_def_args : symbol_declaration {
 		$1 = str_replace($1, " ", "* ");
 		$$ = $1;
 	}
-	| symbol_definition COMMA procedure_def_args {
+	| symbol_declaration COMMA procedure_def_args {
 		char* str = malloc(strlen($1) + strlen($3) + 5);
 		$1 = str_replace($1, " ", "* ");
 		sprintf(str, "%s, %s", $1, $3);
@@ -684,10 +706,10 @@ func_def_params : LPAREN RPAREN {
 	}
 	;
 
-def_args : symbol_definition {
+def_args : symbol_declaration {
 		$$ = $1;
 	}
-	| symbol_definition COMMA def_args {
+	| symbol_declaration COMMA def_args {
 		char* str = malloc(strlen($1) + strlen($3) + 3);
 		sprintf(str, "%s, %s", $1, $3);
 		$$ = str;

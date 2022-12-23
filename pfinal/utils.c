@@ -265,3 +265,16 @@ char *trimWhitespace(char *str){
 
     return str;
 }
+
+ARG_T infereTypeIntFloatChar(char* str) {
+    char fst = str[0];
+    if (fst <= '9' && fst >= '0') {
+        if (checkOcurrences(str, '.') == 1) {
+            return FLOAT_ARG;
+        } else {
+            return INT_ARG;
+        }
+    } else {
+        return CHAR_ARG;
+    }
+}
