@@ -10,6 +10,8 @@ la sintaxis. En seguida se detalla una pequeña lista de las modificaciones real
 - Se descartó los tipos REGISTRO, los ARRAYS y los punteros explícitos.
 - Se quitaron el BREAK y el CONTINUE.
 - Las palabras reservadas son case insensitive.
+- No se pueden declarar variables globales.
+- Se quitaron los punteros explícitos (se usan en procedimientos automaticamente).
 
 El pseudocódigo de entrada también sigue una serie de reglas:
 
@@ -105,7 +107,7 @@ Como se mencionó antes, se pueden definir funciones y procedimientos (funciones
     <expr>
   END_PROCEDURE
   
-  Nota: Dentro de los procedures todas las variables son pasadas por referencia y son asignadas por referencia.
+  Nota: Dentro de los procedures todas las variables son pasadas y asignadas por referencia.
     (pueden ser erróneas para strings por como funciona C, se considera una limitación conocida)
 
 También se incluyen dos funciones built-in para leer y escribir por pantalla, respectivamente:
